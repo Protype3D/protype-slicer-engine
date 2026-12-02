@@ -34,6 +34,11 @@ ANY_NOZZLE = "any"
 PROCESS_WORDS = ("процесс", "процесса", "процессов")
 FILAMENT_WORDS = ("пластик", "пластика", "пластиков")
 NOZZLE_TOLERANCE_MM = 0.01
+SOURCE_SCOPES = {
+    "machine": ("Machine", "Extruder"),
+    "process": ("Process",),
+    "filament": ("Filament",),
+}
 
 
 @dataclass(frozen=True)
@@ -113,7 +118,8 @@ def build_vendor(vendor: ModuleType, tree: VendorTree, keymap: KeyMap, limits: M
     validate_vendor(packages)
     unverified = [m.key for m in selected if limits[m.key].printer_cfg is None]
     outside = {key for scope, key in vendor.RULE_TARGETS.values() if keymap.target(scope, key) is None}
-    return VendorBuild(packages, ctx.report.build(tree.source, keymap, unverified, outside),
+    origin = {m.key: limits[m.key].origin_entry() for m in selected}
+    return VendorBuild(packages, ctx.report.build(tree.source, keymap, unverified, outside, limits_origin=origin),
                        keymap.agent_to_engine())
 
 
@@ -218,7 +224,7 @@ def _machine_docs(ctx: _Build, machine: _Machine, assets: Sequence[BedAsset]) ->
     ctx.report.limits(preset.name, ruled.limits)
     compat = apply_template_constants(ruled.values, preset.name)
     _record_hits(ctx.report, compat.hits)
-    converted = _convert(ctx, "machine", compat.values, ("Machine", "Extruder"))
+    converted = _convert(ctx, "machine", compat.values)
     values = converted.values["Machine"]
     if "printable_area" not in values:
         raise GeneratorError(f"машина {preset.name!r}: значение printable_area не дошло до схемы")
@@ -258,7 +264,7 @@ def _shared_doc(ctx: _Build, kind: str, preset: FlatPreset, machines: Sequence[_
     _record_hits(ctx.report, compat.hits)
     values = compat.values
     scope = CONTENT_KIND[kind]
-    converted = _convert(ctx, kind, values, (scope,))
+    converted = _convert(ctx, kind, values)
     nozzles = {m.nozzle for m in machines}
     nozzle = next(iter(nozzles)) if len(nozzles) == 1 else ANY_NOZZLE
     derived = _derived(ctx, scope, {f"{kind}_for_nozzle": nozzle})
@@ -271,8 +277,9 @@ def _record_hits(report: ReportBuilder, hits: Iterable[RuleHit]) -> None:
         report.hit(rule_hit)
 
 
-def _convert(ctx: _Build, source_kind: str, values: Mapping[str, Any], scopes: Sequence[str]) -> Converted:
+def _convert(ctx: _Build, source_kind: str, values: Mapping[str, Any]) -> Converted:
     """`convert` и запись его потерь в отчёт: отброс по виду источника, отказ по области ключа схемы."""
+    scopes = SOURCE_SCOPES[source_kind]
     converted = convert(values, scopes, ctx.keymap)
     for key in converted.dropped:
         ctx.report.drop(source_kind, key)
@@ -317,21 +324,39 @@ def _hand_machine_doc(ctx: _Build, kit: HandKit, orca: FlatPreset, assets: Seque
         extra.update({k: converted.values["Machine"][k] for k in add.from_orca})
     if add.bed_assets:
         extra.update(_derived(ctx, "Machine", bed_values(assets, hand.values["printable_area"])))
-    changed = sorted(k for k, v in extra.items() if k not in hand.values or hand.values[k] != v)
+    if add.drop_start_lines:
+        extra["machine_start_gcode"] = _drop_start_lines(kit, hand.values.get("machine_start_gcode"),
+                                                         add.drop_start_lines)
+    changed =sorted(k for k, v in extra.items() if k not in hand.values or hand.values[k] != v)
     if changed != list(add.keys):
         raise GeneratorError(f"ручной комплект {kit.model_key}: машина отходит от снимка ключами {changed}, "
                              f"а в additions.machine.keys названы {list(add.keys)}")
     return _hand_doc(ctx, kit, hand, extra, add.version)
 
 
-def _hand_doc(ctx: _Build, kit: HandKit, preset: HandPreset, extra: Mapping[str, Any] | None = None,
+def _drop_start_lines(kit: HandKit, start: Any, drop: Sequence[str]) -> str:
+    """Старт ручной машины без строк `drop`; каждая должна стоять в нём строкой ровно один раз."""
+    if not isinstance(start, str):
+        raise GeneratorError(f"ручной комплект {kit.model_key}: у машины нет machine_start_gcode, "
+                             f"а additions.machine.drop_start_lines его правят")
+    lines = start.split("\n")
+    counts = {line: lines.count(line) for line in drop}
+    wrong = {line: count for line, count in counts.items() if count != 1}
+    if wrong:
+        raise GeneratorError(f"ручной комплект {kit.model_key}: строки из additions.machine.drop_start_lines "
+                             f"стоят в старте машины не по одному разу: {wrong}")
+    return "\n".join(line for line in lines if line not in counts)
+
+
+def _hand_doc(ctx: _Build, kit: HandKit, preset: HandPreset,extra: Mapping[str, Any] | None = None,
               version: int | None = None) -> _Doc:
     """Пресет ручного комплекта: его значения дословно, ключи — только из схемы; `extra` — добавки."""
     scope = CONTENT_KIND[preset.kind]
     outside = sorted(key for key in preset.values if not ctx.keymap.has(scope, key))
     if outside:
         raise GeneratorError(f"ручной комплект {kit.model_key}: {preset.kind} {preset.id} — ключи вне схемы {outside}")
-    origin = {"repo": GENERATOR_URL, "tag": preset.label, "commit": kit.commit, "path": kit.path,
+    # Зеркало — свои коммиты выпусков: коммита демона там нет, файл находится по тегу и пути.
+    origin = {"repo": GENERATOR_URL, "tag": kit.mirror_tag, "path": kit.path,
               "license": LICENSE, "generator": GENERATOR_URL}
     provenance = _Provenance(origin, version or preset.version, preset.created_at, preset.updated_at)
     values = {**preset.values, **(extra or {})}

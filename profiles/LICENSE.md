@@ -124,7 +124,8 @@ they are not edited by hand.
     the lift before a Box tool change clamped to `max_print_height` (text from
     QIDI Studio <https://github.com/QIDITECH/QIDIStudio>, AGPL-3.0, commit
     `21d47457919212b8af3f97705716c261b97be559`), chamber limits, Q2/Q2C nozzle
-    type, exhaust fan off for ABS/ASA on X-Max 4;
+    type, exhaust fan off for ABS/ASA on X-Max 4, X-Max 4 retraction speed
+    50 mm/s instead of 30 (modified on 2026-11-11);
   - the template variable `timelapse_type` is replaced by `0` for the engine;
   - stable preset ids and names are assigned.
 
@@ -138,9 +139,18 @@ they are not edited by hand.
   `scripts/profiles/kits/qidi.json` of this repository, which the public engine
   mirror <https://github.com/dinamicby/protype-slicer-engine> publishes: it
   holds the four presets in full, so no other repository is needed to read or
-  rebuild them. Their `content.origin` names that file and the generator commit
-  that holds it (the mirror's `REVISION` file maps it), and `report.json`
-  `hand_kits` lists them with the file's git blob id. The values were copied
+  rebuild them. Their `content.origin` names that file and the first mirror
+  release tag that publishes it, `slicer-v0.1.39`; every later tag holds the
+  same file until the kit changes. The origin carries no commit: the mirror has
+  its own release commits, and its `REVISION` file names the daemon commit of
+  the whole tree, not the commit that last changed the kit. The tag comes from
+  `scripts/profiles/kits/mirror.json`, which pairs the file's git blob id with
+  that tag; the generator refuses a kit file whose blob the mirror does not
+  publish yet. A new kit version enters in two steps: while its blob stands in
+  the `pending` field of that file, this tree holds the new version, and the
+  catalog is still built from the published blob, read from git history, so the
+  origin tag keeps naming the exact bytes the presets come from. `report.json` `hand_kits` lists the presets with the file's
+  git blob id, the mirror tag and the daemon commit that last changed it. The values were copied
   verbatim from Protype Slicer `apps/agent/resources/starter_profiles/presets.json`
   at commit `51127886f4b2285f1e7701a0ff5c87ec69fa341d`. They replace
   OrcaSlicer's "Qidi X-Max 4 0.4 nozzle" machine and extruder, and are added

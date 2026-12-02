@@ -1,3 +1,4 @@
+mod arc_moves;
 pub mod auth;
 pub mod brep_worker;
 pub mod build_info;

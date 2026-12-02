@@ -299,6 +299,10 @@ mod ffi_bridge {
         time_lapse_gcode: String,
         change_extrusion_role_gcode: String,
         printing_by_object_gcode: String,
+        // Firmware executes G17/G2/G3. false = the bridge turns Auto and
+        // Spiral Lift (spiral lift is written as arcs) into Normal Lift.
+        // Mirrors `IdexInputs::arc_moves_supported`.
+        arc_moves_supported: bool,
     }
 
     /// Outcome returned from the C++ slicer.
@@ -1340,6 +1344,7 @@ pub fn run_slice(p: SliceParams<'_>) -> SliceResult {
             time_lapse_gcode: i.time_lapse_gcode.clone(),
             change_extrusion_role_gcode: i.change_extrusion_role_gcode.clone(),
             printing_by_object_gcode: i.printing_by_object_gcode.clone(),
+            arc_moves_supported: i.arc_moves_supported,
         }
     } else {
         build_empty_idex()
@@ -1423,6 +1428,7 @@ fn build_empty_idex() -> ffi_bridge::BridgeIdexSettings {
         time_lapse_gcode: String::new(),
         change_extrusion_role_gcode: String::new(),
         printing_by_object_gcode: String::new(),
+        arc_moves_supported: false,
     }
 }
 

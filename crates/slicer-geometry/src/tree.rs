@@ -44,11 +44,8 @@ pub const MAX_TWIST_PER_DIVISION_DEG: f64 = 20.0;
 /// edges into equal pieces until each stays within this; 0.05 mm is well
 /// under one FDM line.
 pub const MAX_TWIST_EDGE_BEND_MM: f64 = 0.05;
-/// Ceiling on outline points × (divisions + 1) for one `extrude` node,
-/// counting the points after long edges are cut for a twist
-/// (`MAX_TWIST_EDGE_BEND_MM`). The side walls cost about two triangles per
-/// vertex, so one node stays within the million triangles the engine
-/// already accepts from `import`; a pattern of such nodes multiplies it.
+/// Total extrude vertices in the expanded tree. Each copy costs its
+/// outline point count after twist subdivision times (divisions + 1).
 pub const MAX_EXTRUDE_VERTICES: usize = 500_000;
 /// Longest `source_path` or `object_id` an `import` carries, for the reason
 /// outlines have a ceiling: the node budget counts nodes and not their size.
@@ -75,7 +72,7 @@ pub fn extrude_divisions(twist_deg: Option<f64>, divisions: Option<u32>) -> u32 
 }
 
 /// Turn of an `extrude` outline between two of its `layers`, in degrees,
-/// either way; zero without a twist. What `check_extrude_twist` caps and
+/// either way; zero without a twist. What `checked_extrude_vertices` caps and
 /// what the mesh kernel cuts long edges by, so the two cannot drift apart.
 pub(crate) fn twist_per_division(twist_deg: Option<f64>, layers: u32) -> f64 {
     twist_deg.map_or(0.0, |twist| twist.abs() / f64::from(layers))
@@ -358,21 +355,54 @@ pub enum CsgNode {
     },
 }
 
+#[derive(Default)]
+struct TreeCounts {
+    nodes: usize,
+    extrude_vertices: usize,
+}
+
 impl CsgNode {
     /// Reject anything the evaluator is not prepared to meet: non-finite
     /// numbers, non-positive or absurd dimensions, empty operand lists,
     /// and trees too deep or too large.
     pub fn validate(&self) -> Result<(), GeometryError> {
-        let mut nodes = 0usize;
-        self.validate_at(1, &mut nodes)
+        let mut counts = TreeCounts::default();
+        self.validate_at(1, &mut counts)?;
+        if counts.extrude_vertices > MAX_EXTRUDE_VERTICES {
+            return Err(GeometryError::ExtrudeTooDense {
+                vertices: counts.extrude_vertices,
+                max: MAX_EXTRUDE_VERTICES,
+            });
+        }
+        Ok(())
     }
 
-    fn validate_at(&self, depth: usize, nodes: &mut usize) -> Result<(), GeometryError> {
+    fn validate_copies(
+        &self,
+        depth: usize,
+        copies: u32,
+        counts: &mut TreeCounts,
+    ) -> Result<(), GeometryError> {
+        // The node limit here measures the written tree. Only the vertex
+        // cost of this pattern's child repeats.
+        let mut child = TreeCounts {
+            nodes: counts.nodes,
+            extrude_vertices: 0,
+        };
+        self.validate_at(depth, &mut child)?;
+        counts.nodes = child.nodes;
+        counts.extrude_vertices = counts
+            .extrude_vertices
+            .saturating_add(child.extrude_vertices.saturating_mul(copies as usize));
+        Ok(())
+    }
+
+    fn validate_at(&self, depth: usize, counts: &mut TreeCounts) -> Result<(), GeometryError> {
         if depth > MAX_DEPTH {
             return Err(GeometryError::TooDeep { max: MAX_DEPTH });
         }
-        *nodes += 1;
-        if *nodes > MAX_NODES {
+        counts.nodes += 1;
+        if counts.nodes > MAX_NODES {
             return Err(GeometryError::TooLarge { max: MAX_NODES });
         }
 
@@ -383,7 +413,7 @@ impl CsgNode {
                         "surface_relief must be the final root operation".into(),
                     ));
                 }
-                child.validate_at(depth + 1, nodes)?;
+                child.validate_at(depth + 1, counts)?;
                 crate::surface::validate(self)
             }
             CsgNode::Box { size } => {
@@ -422,13 +452,13 @@ impl CsgNode {
                 for (axis, value) in ["offset.x", "offset.y", "offset.z"].iter().zip(offset) {
                     check_finite(axis, *value)?;
                 }
-                child.validate_at(depth + 1, nodes)
+                child.validate_at(depth + 1, counts)
             }
             CsgNode::Rotate { degrees, child } => {
                 for (axis, value) in ["degrees.x", "degrees.y", "degrees.z"].iter().zip(degrees) {
                     check_finite(axis, *value)?;
                 }
-                child.validate_at(depth + 1, nodes)
+                child.validate_at(depth + 1, counts)
             }
             CsgNode::Mirror { normal, child } => {
                 for (axis, value) in ["normal.x", "normal.y", "normal.z"].iter().zip(normal) {
@@ -442,14 +472,14 @@ impl CsgNode {
                         value: 0.0,
                     });
                 }
-                child.validate_at(depth + 1, nodes)
+                child.validate_at(depth + 1, counts)
             }
             CsgNode::PatternLinear { count, step, child } => {
                 check_count(*count)?;
                 for (axis, value) in ["step.x", "step.y", "step.z"].iter().zip(step) {
                     check_finite(axis, *value)?;
                 }
-                child.validate_at(depth + 1, nodes)
+                child.validate_copies(depth + 1, *count, counts)
             }
             CsgNode::PatternCircular {
                 count,
@@ -459,16 +489,16 @@ impl CsgNode {
             } => {
                 check_count(*count)?;
                 check_finite("angle", *angle)?;
-                child.validate_at(depth + 1, nodes)
+                child.validate_copies(depth + 1, *count, counts)
             }
-            CsgNode::Union { children } => validate_children("union", children, depth, nodes),
+            CsgNode::Union { children } => validate_children("union", children, depth, counts),
             CsgNode::Difference { children } => {
-                validate_children("difference", children, depth, nodes)
+                validate_children("difference", children, depth, counts)
             }
             CsgNode::Intersection { children } => {
-                validate_children("intersection", children, depth, nodes)
+                validate_children("intersection", children, depth, counts)
             }
-            CsgNode::Hull { children } => validate_children("hull", children, depth, nodes),
+            CsgNode::Hull { children } => validate_children("hull", children, depth, counts),
             CsgNode::Extrude {
                 outline,
                 height,
@@ -477,7 +507,9 @@ impl CsgNode {
             } => {
                 check_outline(outline, ["outline.x", "outline.y"])?;
                 check_dimension("height", *height)?;
-                check_extrude_twist(outline, *twist_deg, *divisions)
+                let vertices = checked_extrude_vertices(outline, *twist_deg, *divisions)?;
+                counts.extrude_vertices = counts.extrude_vertices.saturating_add(vertices);
+                Ok(())
             }
             CsgNode::Import {
                 source_path,
@@ -489,7 +521,7 @@ impl CsgNode {
                 child,
             } => {
                 check_dimension("radius", *radius)?;
-                child.validate_at(depth + 1, nodes)
+                child.validate_at(depth + 1, counts)
             }
             CsgNode::Chamfer {
                 distance,
@@ -497,7 +529,7 @@ impl CsgNode {
                 child,
             } => {
                 check_dimension("distance", *distance)?;
-                child.validate_at(depth + 1, nodes)
+                child.validate_at(depth + 1, counts)
             }
             CsgNode::Shell {
                 thickness,
@@ -505,7 +537,7 @@ impl CsgNode {
                 child,
             } => {
                 check_dimension("thickness", *thickness)?;
-                child.validate_at(depth + 1, nodes)
+                child.validate_at(depth + 1, counts)
             }
             CsgNode::Loft { sections } => {
                 if sections.len() < MIN_LOFT_SECTIONS {
@@ -874,13 +906,13 @@ fn validate_children(
     op: &'static str,
     children: &[CsgNode],
     depth: usize,
-    nodes: &mut usize,
+    counts: &mut TreeCounts,
 ) -> Result<(), GeometryError> {
     if children.is_empty() {
         return Err(GeometryError::EmptyChildren { op });
     }
     for child in children {
-        child.validate_at(depth + 1, nodes)?;
+        child.validate_at(depth + 1, counts)?;
     }
     Ok(())
 }
@@ -972,15 +1004,12 @@ fn check_count(value: u32) -> Result<(), GeometryError> {
     }
 }
 
-/// Twist, layer count, turn per layer and vertex budget of an `extrude`,
-/// in that order, so the message names the first thing to change. The
-/// budget counts the outline as the mesh kernel builds it, long edges cut
-/// for the twist (`outline::split_for_twist`).
-fn check_extrude_twist(
+/// Validate the twist and count vertices after long outline edges are split.
+fn checked_extrude_vertices(
     outline: &[[f64; 2]],
     twist_deg: Option<f64>,
     divisions: Option<u32>,
-) -> Result<(), GeometryError> {
+) -> Result<usize, GeometryError> {
     if let Some(twist) = twist_deg {
         check_finite("twist_deg", twist)?;
         if twist.abs() > MAX_TWIST_DEG {
@@ -1013,14 +1042,7 @@ fn check_extrude_twist(
     // Counted, not built: a hostile outline of long edges would split into
     // tens of millions of points before this refused it.
     let points = crate::outline::split_for_twist_len(outline, per_division);
-    let vertices = points.saturating_mul(layers as usize + 1);
-    if vertices > MAX_EXTRUDE_VERTICES {
-        return Err(GeometryError::ExtrudeTooDense {
-            vertices,
-            max: MAX_EXTRUDE_VERTICES,
-        });
-    }
-    Ok(())
+    Ok(points.saturating_mul(layers as usize + 1))
 }
 
 fn check_finite(field: &'static str, value: f64) -> Result<(), GeometryError> {

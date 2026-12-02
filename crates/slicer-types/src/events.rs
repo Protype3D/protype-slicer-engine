@@ -195,8 +195,10 @@ pub enum ProjectEvent {
         object_id: ObjectId,
         operations: Vec<FeatureOp>,
     },
-    /// Apply a new 4x4 row-major transform matrix to an object. Old matrix
-    /// is included so undo/redo can be implemented on the daemon later.
+    /// Apply a new 4x4 column-major transform matrix to an object
+    /// (Three.js `Matrix4` layout, translation at [12], [13], [14]). Old
+    /// matrix is included so undo/redo can be implemented on the daemon
+    /// later.
     ObjectTransformed {
         object_id: ObjectId,
         new_transform: [f32; 16],

@@ -61,6 +61,14 @@ pub struct IdexInputs {
     pub time_lapse_gcode: String,
     pub change_extrusion_role_gcode: String,
     pub printing_by_object_gcode: String,
+    /// The machine's firmware executes G17/G2/G3 (Klipper with
+    /// `[gcode_arcs]`, e.g. the QIDI X-Max 4). Only then may `z_hop_types`
+    /// keep `Auto Lift` / `Spiral Lift`, whose spiral lift libslic3r writes
+    /// as arcs. `false` — the default, and the CD400 — turns those two into
+    /// `Normal Lift`. Comes from the machine profile key
+    /// `arc_moves_supported`; older bundles without it deserialise as false.
+    #[serde(default)]
+    pub arc_moves_supported: bool,
 }
 
 impl IdexInputs {
@@ -101,6 +109,7 @@ impl IdexInputs {
             time_lapse_gcode: String::new(),
             change_extrusion_role_gcode: String::new(),
             printing_by_object_gcode: String::new(),
+            arc_moves_supported: false,
         }
     }
 

@@ -80,6 +80,10 @@ methods = [
     "object.split_to_parts",
     "object.transform",
     "objects.list",
+    # Почему не в воркере: групповое гизмо окна двигает выделение одним шагом
+    # истории, а историей и состоянием деталей владеет демон (спека тонкого
+    # демона, список невлитых веток на 21.10).
+    "objects.transform",
     "part.create",
     "part.create_from_object",
     "part.get",
@@ -143,6 +147,7 @@ capabilities = [
     "mesh_inspector",
     "object.cut_with_plane",
     "object.set_operations.hole_heads",
+    "objects.transform",
     "part_document",
     "preset.activate",
     "project.assistant_get",

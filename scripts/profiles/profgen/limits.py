@@ -21,6 +21,11 @@ CFG_TO_ORCA: dict[str, tuple[str, ...]] = {
     "square_corner_velocity": ("machine_max_jerk_x", "machine_max_jerk_y"),
 }
 
+# Откуда пределы printer_cfg (#3025): файл printer.cfg прошивки или, если в записи есть поле
+# `source`, профиль машины слайсера производителя (QIDI Studio у X-Plus 5 и X-Smart 5, #2904).
+ORIGIN_PRINTER_CFG = "printer_cfg"
+ORIGIN_SLICER_PROFILE = "slicer_profile"
+
 
 @dataclass(frozen=True)
 class ModelLimits:
@@ -28,6 +33,12 @@ class ModelLimits:
     cfg_url: str | None
     chamber_max: int
     chamber_source: str
+    cfg_origin: str | None
+    cfg_note: str | None
+
+    def origin_entry(self) -> dict[str, str | None]:
+        """Запись отчёта: откуда пределы (`origin`), их файл и пояснение; у модели без пределов всё None."""
+        return {"origin": self.cfg_origin, "url": self.cfg_url, "note": self.cfg_note}
 
 
 def format_number(value: float) -> str:
@@ -61,7 +72,7 @@ def _parse_model(key: str, body: Any) -> ModelLimits:
         raise GeneratorError(f"limits: у модели {key} chamber без max/source")
     raw_cfg = body.get("printer_cfg")
     if raw_cfg is None:
-        return ModelLimits(None, None, chamber["max"], chamber["source"])
+        return ModelLimits(None, None, chamber["max"], chamber["source"], None, None)
     if not isinstance(raw_cfg, dict):
         raise GeneratorError(f"limits: printer_cfg модели {key} должен быть объектом или null")
     numbers: dict[str, float] = {}
@@ -70,7 +81,18 @@ def _parse_model(key: str, body: Any) -> ModelLimits:
         if isinstance(number, bool) or not isinstance(number, (int, float)):
             raise GeneratorError(f"limits: у модели {key} в printer_cfg нет числа {cfg_key}")
         numbers[cfg_key] = number
-    return ModelLimits(numbers, raw_cfg.get("url"), chamber["max"], chamber["source"])
+    origin, note = _cfg_origin(key, raw_cfg)
+    return ModelLimits(numbers, raw_cfg.get("url"), chamber["max"], chamber["source"], origin, note)
+
+
+def _cfg_origin(key: str, raw_cfg: Mapping[str, Any]) -> tuple[str, str | None]:
+    """Без поля `source` пределы из printer.cfg прошивки; с ним — из профиля слайсера, `source` поясняет откуда."""
+    if "source" not in raw_cfg:
+        return ORIGIN_PRINTER_CFG, None
+    note = raw_cfg["source"]
+    if not isinstance(note, str) or not note.strip():
+        raise GeneratorError(f"limits: у модели {key} printer_cfg.source должен быть непустой строкой")
+    return ORIGIN_SLICER_PROFILE, note
 
 
 def load_limits(path: Path) -> dict[str, ModelLimits]:

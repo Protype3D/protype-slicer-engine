@@ -14,7 +14,9 @@ MAX_PRESET_JSON_BYTES = 256 * 1024
 MAX_VENDOR_BYTES = 64 * 1024 * 1024
 KIND_ORDER = ("machine", "extruder", "process", "filament")
 CONTENT_KIND = {"machine": "Machine", "extruder": "Extruder", "process": "Process", "filament": "Filament"}
-ORIGIN_KEYS = ("repo", "tag", "commit", "path", "license", "generator")
+ORIGIN_KEYS = ("repo", "tag", "path", "license", "generator")
+# Ручной комплект в открытом зеркале коммита не называет: история зеркала своя (С4 допускает).
+ORIGIN_OPTIONAL = ("commit",)
 ASSET_MIME = {"bed_model": "model/stl", "bed_overlay": "image/svg+xml"}
 NOZZLE_PATTERN = re.compile(r"^\d+\.\d+$")
 ASSET_REF_PATTERN = re.compile(r"^[0-9a-z]{1,64}$")
@@ -104,10 +106,12 @@ def _placement_problems(key: str, where: str, kind: str, content: dict) -> list[
 def _origin_problems(where: str, origin: Any) -> list[str]:
     if not isinstance(origin, dict):
         return [f"{where}: origin не объект"]
-    empty = [k for k in ORIGIN_KEYS if not isinstance(origin.get(k), str) or not origin.get(k)]
-    extra = sorted(set(origin) - set(ORIGIN_KEYS))
+    wanted = [*ORIGIN_KEYS, *(k for k in ORIGIN_OPTIONAL if k in origin)]
+    empty = [k for k in wanted if not isinstance(origin.get(k), str) or not origin.get(k)]
+    extra = sorted(set(origin) - set(ORIGIN_KEYS) - set(ORIGIN_OPTIONAL))
     if empty or extra:
-        return [f"{where}: origin должен держать шесть непустых строк, пусто {empty}, лишнее {extra}"]
+        return [f"{where}: origin должен держать непустые строки {list(ORIGIN_KEYS)} и, может быть, commit; "
+                f"пусто {empty}, лишнее {extra}"]
     return []
 
 

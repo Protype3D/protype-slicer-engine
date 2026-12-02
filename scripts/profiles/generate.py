@@ -12,7 +12,7 @@ if str(SCRIPT_DIR) not in sys.path:
 
 from profgen import orca_source  # noqa: E402
 from profgen.errors import GeneratorError  # noqa: E402
-from profgen.hand_kit import committed_location, load_hand_kit  # noqa: E402
+from profgen.hand_kit import KitInTree, load_committed_kit, load_mirror_ledger  # noqa: E402
 from profgen.keymap import KeyMap  # noqa: E402
 from profgen.limits import load_limits  # noqa: E402
 from profgen.orca_tree import VendorTree  # noqa: E402
@@ -46,16 +46,25 @@ def _parser() -> argparse.ArgumentParser:
                         help="по умолчанию limits/<vendor>.json рядом со скриптом")
     parser.add_argument("--hand-kit", type=Path, metavar="PATH",
                         help="ручной комплект (Д3); по умолчанию kits/<vendor>.json рядом со скриптом, если он есть")
+    parser.add_argument("--mirror-ledger", type=Path, metavar="PATH",
+                        help="теги зеркала, публикующие ручные комплекты; по умолчанию kits/mirror.json рядом со скриптом")
     parser.add_argument("--cache-dir", type=Path, metavar="DIR",
                         help="по умолчанию $XDG_CACHE_HOME/protype-profiles или ~/.cache/protype-profiles")
     return parser
 
 
-def _load_kit(path: Path):
-    """Комплект с местом в репозитории: файл читается до git, чтобы отсутствующий назвался по имени."""
+def _load_kit(path: Path, ledger_path: Path, *, override_for: Path | None) -> KitInTree:
+    """Комплект с местом в репозитории и тегом зеркала: отсутствующий файл называется по имени до git.
+
+    Если в реестре стоит pending (#3111), каталог собирается из опубликованного blob, и об этом печатается строка.
+    """
     if not path.is_file():
         raise GeneratorError(f"ручной комплект {path} не найден")
-    return load_hand_kit(path, *committed_location(path))
+    found = load_committed_kit(path, load_mirror_ledger(ledger_path), override_for=override_for)
+    if found.pending is not None:
+        print(f"комплект {found.kit.path} ждёт выпуска зеркала: каталог собран из {found.kit.blob} "
+              f"({found.kit.mirror_tag})")
+    return found
 
 
 def hand_kit_path(vendor_id: str, given: Path | None) -> Path | None:
@@ -83,9 +92,15 @@ def _run(args: argparse.Namespace) -> None:
     except OSError as error:
         raise GeneratorError(f"не прочитан входной файл {error.filename}: {error.strerror}") from error
     kit_path = hand_kit_path(args.vendor, args.hand_kit)
-    hand_kits = [_load_kit(kit_path)] if kit_path is not None else []
+    ledger_path = args.mirror_ledger or SCRIPT_DIR / "kits" / "mirror.json"
+    override_for = SCRIPT_DIR / "kits" / f"{args.vendor}.json" if args.hand_kit is not None else None
+    found = _load_kit(kit_path, ledger_path, override_for=override_for) if kit_path is not None else None
     source = orca_source.fetch_vendor_tree(args.orca_tag, vendor.VENDOR_DIR, cache_dir)
-    build = build_vendor(vendor, VendorTree(source, vendor.VENDOR_DIR), keymap, limits, hand_kits=hand_kits)
+    tree = VendorTree(source, vendor.VENDOR_DIR)
+    build = build_vendor(vendor, tree, keymap, limits, hand_kits=[found.kit] if found else [])
+    if found is not None and found.pending is not None:
+        # Тег зеркала не переписывается: комплект из pending собирается всухую до выпуска, результат выбрасывается.
+        build_vendor(vendor, tree, keymap, limits, hand_kits=[found.pending])
     write_output(build, args.out)
     print(_summary(vendor.VENDOR_ID, build, args.out))
 

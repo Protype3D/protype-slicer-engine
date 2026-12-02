@@ -30,6 +30,10 @@ CLAMPED_LIFT = (
 VERIFIED_MODEL_KEY = "qidi-xmax-4"
 VERIFIED = frozenset({VERIFIED_MODEL_KEY})
 
+# Решение Влада по #1977 (11.11): ретракт X-Max 4 — 50 мм/с, как в ручном комплекте, с которым
+# прошла 8-часовая печать Corpo4, а не 30 из fdm_machine_x_common Orca.
+XMAX4_RETRACTION_SPEED = "50"
+
 EXHAUST_OFF_TYPES = frozenset({"ABS", "ASA"})
 STAINLESS_NOZZLE = "stainless_steel"
 HARDENED_NOZZLE = "hardened_steel"
@@ -41,6 +45,7 @@ RULE_TARGETS: dict[str, tuple[str, str]] = {
     "nozzle_type_bimetal": ("Extruder", "nozzle_type"),
     "chamber_clamp": ("Filament", "chamber_temperature"),
     "exhaust_off_abs_asa": ("Filament", "during_print_exhaust_fan_speed"),
+    "xmax4_retraction_speed": ("Extruder", "retraction_speed"),
 }
 
 
@@ -55,6 +60,8 @@ class VendorModel:
 MODELS: tuple[VendorModel, ...] = (
     VendorModel("qidi-xmax-4", "Qidi X-Max 4", "QIDI X-Max 4", True),
     VendorModel("qidi-xplus-4", "Qidi X-Plus 4", "QIDI X-Plus 4", True),
+    VendorModel("qidi-xplus-5", "Qidi X-Plus 5", "QIDI X-Plus 5", True),
+    VendorModel("qidi-xsmart-5", "Qidi X-Smart 5", "QIDI X-Smart 5", True),
     VendorModel("qidi-q2", "Qidi Q2", "QIDI Q2", True),
     VendorModel("qidi-q2c", "Qidi Q2C", "QIDI Q2C", True),
     VendorModel("qidi-q1pro", "Qidi Q1 Pro", "QIDI Q1 Pro", False),
@@ -90,10 +97,17 @@ def _replace_nozzle(value: Any) -> Any:
     return HARDENED_NOZZLE if value == STAINLESS_NOZZLE else value
 
 
+def _same_shape(value: Any, target: str) -> Any:
+    """Значение `target` в форме значения Orca: список той же длины или строка."""
+    if isinstance(value, list) and value:
+        return [target] * len(value)
+    return target if isinstance(value, str) else [target]
+
+
 def machine_rules(
     model: VendorModel, machine: Mapping[str, Any], limits: ModelLimits
 ) -> RuleResult:
-    """Правила машины: лимиты, обёртка смены Box, камера, тип сопла."""
+    """Правила машины: лимиты, обёртка смены Box, камера, тип сопла, ретракт X-Max 4."""
     name = _preset_name(machine)
     hits: list[RuleHit] = []
 
@@ -121,6 +135,13 @@ def machine_rules(
         if nozzle != values["nozzle_type"]:
             values["nozzle_type"] = nozzle
             hits.append(RuleHit("nozzle_type_bimetal", name))
+
+    if model.key == VERIFIED_MODEL_KEY:
+        current = values.get("retraction_speed")
+        wanted = _same_shape(current, XMAX4_RETRACTION_SPEED)
+        if current != wanted:
+            values["retraction_speed"] = wanted
+            hits.append(RuleHit("xmax4_retraction_speed", name))
 
     return RuleResult(values, tuple(hits), report)
 

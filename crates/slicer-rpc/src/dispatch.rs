@@ -20,7 +20,7 @@ use slicer_types::{
     ProjectMeta, ResolvedExtruderConfig, ResolvedRoleMapping, ResolvedSliceConfig,
     SettingConstraint, SettingKey, SettingScope, SettingValue, SettingsSchema,
 };
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::{Arc, Mutex as StdMutex};
 use std::time::Duration;
 use tracing;
@@ -1272,6 +1272,8 @@ fn normalize_config_override_key_value(key: &str, value: String) -> Option<(Stri
         | "chamber_max_temperature"
         | "extruder_count"
         | "extruder_slots"
+        // Read by `arc_moves` into `IdexInputs::arc_moves_supported`.
+        | "arc_moves_supported"
         // `arc_fitting` is the legacy app-only alias with no libslic3r key —
         // still dropped. `enable_arc_fitting` IS a real libslic3r key and is
         // now passed through (fallback `_ => key` below) so a user profile
@@ -1896,6 +1898,7 @@ fn idex_from_resolved_config(
         .unwrap_or_default(),
         printing_by_object_gcode: read_string_value(&config.machine, "printing_by_object_gcode")
             .unwrap_or_default(),
+        arc_moves_supported: crate::arc_moves::arc_moves_supported(&config.machine)?,
     };
     idex.validate_slot_lengths()?;
     Ok(idex)
@@ -1986,8 +1989,19 @@ const MAX_TARGET_POINT_BYTES: usize = 256;
 #[derive(Deserialize)]
 struct ObjectTransformParams {
     object_id: ObjectId,
-    /// Row-major 4x4 matrix in object → world space.
+    /// Column-major 4x4 matrix in object → world space, the layout of
+    /// Three.js `Matrix4.elements`: element (row r, column c) sits at
+    /// index `c * 4 + r`, so the translation is at [12], [13], [14].
+    /// `transform_point` and the FFI (`BridgeObjectTransform`) read it
+    /// this way. A matrix with the move at [3], [7], [11] is accepted and
+    /// stored as is, but the object comes out skewed, not moved.
     transform: [f32; 16],
+}
+
+#[derive(Deserialize)]
+struct ObjectsTransformParams {
+    /// One entry per part; each part at most once.
+    transforms: Vec<ObjectTransformParams>,
 }
 
 #[derive(Deserialize)]
@@ -2751,6 +2765,42 @@ impl Dispatcher {
                     new_transform: p.transform,
                 });
                 Ok(json!({ "changed": true }))
+            }
+            // Several parts placed at once — the window's group gizmo moves a
+            // whole selection — as one step of history, so one undo puts the
+            // whole selection back. A transaction has no rollback: every part
+            // is checked against the locked state before the first event.
+            "objects.transform" => {
+                let p: ObjectsTransformParams = serde_json::from_value(params)
+                    .map_err(|e| RpcError::Project(format!("invalid params: {e}")))?;
+                let changed = self.state.transaction(|txn| -> Result<usize, RpcError> {
+                    let mut named = BTreeSet::new();
+                    let mut changes = Vec::with_capacity(p.transforms.len());
+                    for t in p.transforms {
+                        if !named.insert(t.object_id.clone()) {
+                            return Err(RpcError::Project(format!(
+                                "object_id given more than once: {:?}",
+                                t.object_id
+                            )));
+                        }
+                        let obj = txn.project().objects.get(&t.object_id).ok_or_else(|| {
+                            RpcError::Project(format!("object_id not found: {:?}", t.object_id))
+                        })?;
+                        if obj.transform != t.transform {
+                            changes.push((t.object_id, obj.transform, t.transform));
+                        }
+                    }
+                    let changed = changes.len();
+                    for (object_id, old_transform, new_transform) in changes {
+                        txn.apply(ProjectEvent::ObjectTransformed {
+                            object_id,
+                            old_transform,
+                            new_transform,
+                        });
+                    }
+                    Ok(changed)
+                })?;
+                Ok(json!({ "changed": changed }))
             }
             "object.set_override" => {
                 let p: ObjectSetOverrideParams = serde_json::from_value(params)
@@ -5750,6 +5800,31 @@ mod tests {
         let idex = idex_from_resolved_config(&cfg).expect("valid idex config");
         assert_eq!(idex.extruder_count, 2);
         assert_eq!(idex.print_head, Some(1));
+    }
+
+    #[test]
+    fn machine_arc_support_reaches_the_bridge_and_not_libslic3r() {
+        // QIDI X-Max 4: Klipper with `[gcode_arcs]` keeps the profile's
+        // Auto Lift. The key is the Slicer's own, so libslic3r never sees it.
+        let mut cfg = resolved_config_with_process(BTreeMap::new());
+        cfg.machine
+            .insert("arc_moves_supported".to_string(), json!(true));
+
+        let idex = idex_from_resolved_config(&cfg).expect("valid idex config");
+        assert!(idex.arc_moves_supported);
+        let overrides = collect_config_overrides(&cfg);
+        assert!(
+            overrides.iter().all(|o| o.key != "arc_moves_supported"),
+            "arc_moves_supported must not reach libslic3r: {overrides:?}"
+        );
+    }
+
+    #[test]
+    fn a_machine_without_arc_support_gets_none() {
+        // CD400: the profile says nothing, the bridge straightens the lift.
+        let cfg = resolved_config_with_process(BTreeMap::new());
+        let idex = idex_from_resolved_config(&cfg).expect("valid idex config");
+        assert!(!idex.arc_moves_supported);
     }
 
     #[test]

@@ -108,12 +108,11 @@
     "kind": "Machine",
     "locks": {},
     "origin": {
-     "commit": "e2462f96e6447492b197cf4b9211d50167f0d49e",
      "generator": "https://github.com/dinamicby/protype-slicer-engine",
      "license": "AGPL-3.0-or-later",
      "path": "scripts/profiles/kits/qidi.json",
      "repo": "https://github.com/dinamicby/protype-slicer-engine",
-     "tag": "seed-2026.10"
+     "tag": "slicer-v0.1.39"
     },
     "printer_model": "qidi-xmax-4",
     "schema_version": 2,
@@ -602,7 +601,7 @@
      "retract_when_changing_layer": true,
      "retraction_length": 0.4,
      "retraction_minimum_travel": 1.0,
-     "retraction_speed": 30.0,
+     "retraction_speed": 50.0,
      "wipe": true,
      "wipe_distance": 2.0,
      "z_hop": 0.4,
@@ -632,12 +631,11 @@
     "kind": "Extruder",
     "locks": {},
     "origin": {
-     "commit": "e2462f96e6447492b197cf4b9211d50167f0d49e",
      "generator": "https://github.com/dinamicby/protype-slicer-engine",
      "license": "AGPL-3.0-or-later",
      "path": "scripts/profiles/kits/qidi.json",
      "repo": "https://github.com/dinamicby/protype-slicer-engine",
-     "tag": "seed-2026.10"
+     "tag": "slicer-v0.1.39"
     },
     "schema_version": 2,
     "source": "system",
@@ -716,7 +714,7 @@
      "retract_when_changing_layer": true,
      "retraction_length": 1.4,
      "retraction_minimum_travel": 3.0,
-     "retraction_speed": 30.0,
+     "retraction_speed": 50.0,
      "wipe": true,
      "wipe_distance": 2.0,
      "z_hop": 0.4,
@@ -771,7 +769,7 @@
      "retract_when_changing_layer": true,
      "retraction_length": 3.0,
      "retraction_minimum_travel": 1.0,
-     "retraction_speed": 30.0,
+     "retraction_speed": 50.0,
      "wipe": true,
      "wipe_distance": 2.0,
      "z_hop": 0.4,
@@ -3242,12 +3240,11 @@
     "kind": "Process",
     "locks": {},
     "origin": {
-     "commit": "e2462f96e6447492b197cf4b9211d50167f0d49e",
      "generator": "https://github.com/dinamicby/protype-slicer-engine",
      "license": "AGPL-3.0-or-later",
      "path": "scripts/profiles/kits/qidi.json",
      "repo": "https://github.com/dinamicby/protype-slicer-engine",
-     "tag": "seed-2026.10"
+     "tag": "slicer-v0.1.39"
     },
     "schema_version": 2,
     "source": "system",
@@ -10400,12 +10397,11 @@
     "kind": "Filament",
     "locks": {},
     "origin": {
-     "commit": "e2462f96e6447492b197cf4b9211d50167f0d49e",
      "generator": "https://github.com/dinamicby/protype-slicer-engine",
      "license": "AGPL-3.0-or-later",
      "path": "scripts/profiles/kits/qidi.json",
      "repo": "https://github.com/dinamicby/protype-slicer-engine",
-     "tag": "seed-2026.10"
+     "tag": "slicer-v0.1.39"
     },
     "schema_version": 2,
     "source": "system",

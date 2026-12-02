@@ -1,10 +1,11 @@
 """Отчёт сборки производителя (`report.json`): потери ключей, правила, лимиты, счёт пресетов."""
 import copy
 from collections import Counter, defaultdict
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 
 from .hand_kit import HandKit
 from .keymap import KeyMap
+from .limits import ORIGIN_SLICER_PROFILE
 from .orca_source import SourceTree
 from .rules import RuleHit
 
@@ -34,7 +35,7 @@ class ReportBuilder:
         self._hand[kit.model_key] = {
             "decision": HAND_KIT_DECISION,
             "replaces": kit.replaces,
-            "file": {"path": kit.path, "commit": kit.commit, "blob": kit.blob},
+            "file": {"path": kit.path, "commit": kit.commit, "blob": kit.blob, "mirror_tag": kit.mirror_tag},
             "source": dict(kit.source),
             "presets": {kind: kit.presets[kind].id for kind in self._kinds},
             "additions": {"machine": kit.additions.as_report()} if kit.additions else {},
@@ -73,7 +74,17 @@ class ReportBuilder:
         per_kind[kind].add(preset_id)
 
     def build(self, source: SourceTree, keymap: KeyMap, limits_unverified: Iterable[str],
-              rule_keys_outside_schema: Iterable[str]) -> dict:
+              rule_keys_outside_schema: Iterable[str], *,
+              limits_origin: Mapping[str, Mapping[str, str | None]] | None = None) -> dict:
+        """`limits_origin` — запись `ModelLimits.origin_entry()` каждой модели сборки (#3025)."""
+        # Лимиты считаются до фильтрации схемой. Отмечаем потери только после
+        # обработки всех пресетов; dropped=False не гарантирует принятия значения
+        # (ошибки значений перечислены отдельно в rejected).
+        limits = copy.deepcopy(self._limits)
+        dropped_machine = self._dropped.get("machine", {})
+        for entries in limits.values():
+            for key, entry in entries.items():
+                entry["dropped"] = key in dropped_machine
         return {
             "vendor_id": self._vendor_id,
             "source": {"repo": source.repo, "tag": source.tag, "commit": source.commit},
@@ -97,8 +108,11 @@ class ReportBuilder:
             "derived_not_in_schema": dict(self._derived),
             "rules": {rule: sorted(names) for rule, names in self._rules.items()},
             "rule_keys_outside_schema": sorted(rule_keys_outside_schema),
-            "limits": copy.deepcopy(self._limits),
+            "limits": limits,
             "limits_unverified": sorted(limits_unverified),
+            "limits_origin": {model: dict(entry) for model, entry in sorted((limits_origin or {}).items())},
+            "limits_from_slicer_profile": sorted(
+                model for model, entry in (limits_origin or {}).items() if entry["origin"] == ORIGIN_SLICER_PROFILE),
             "skipped_assets": sorted((dict(e) for e in self._skipped), key=lambda e: (e["model"], e["file"])),
             "hand_kits": copy.deepcopy(dict(sorted(self._hand.items()))),
         }

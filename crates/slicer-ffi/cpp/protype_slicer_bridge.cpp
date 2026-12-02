@@ -117,6 +117,10 @@
 #include <TopTools_ListOfShape.hxx>
 #include <BRepPrimAPI_MakePrism.hxx>
 #include <BRepBuilderAPI_MakePolygon.hxx>
+#include <BRepBuilderAPI_MakeEdge.hxx>
+#include <BRepBuilderAPI_MakeWire.hxx>
+#include <GC_MakeArcOfCircle.hxx>
+#include <gce_MakeCirc.hxx>
 #include <BRepBuilderAPI_MakeFace.hxx>
 #include <BRepBuilderAPI_Transform.hxx>
 #include <BRepAlgoAPI_Fuse.hxx>
@@ -883,8 +887,9 @@ std::string normalize_retract_lift_enforce(rust::String value) {
 
 std::string normalize_z_hop_type(rust::String value) {
     std::string s(value);
-    if (s == "none" || s == "auto" || s == "Auto Lift") return "Auto Lift";
-    if (s == "normal" || s == "Normal Lift") return "Normal Lift";
+    if (s == "auto" || s == "Auto Lift") return "Auto Lift";
+    // Match the agent: `none` selects a straight lift; z_hop sets its height.
+    if (s == "none" || s == "normal" || s == "Normal Lift") return "Normal Lift";
     if (s == "slope" || s == "Slope Lift") return "Slope Lift";
     if (s == "spiral" || s == "Spiral Lift") return "Spiral Lift";
     return s;
@@ -937,6 +942,38 @@ static void reset_bambu_keys(Slic3r::DynamicPrintConfig& config) {
     // degenerate one-point polygon 0x0; an empty list means "no zone" and
     // is what the agent sends.
     config.set_key_value("bed_exclude_area", new Slic3r::ConfigOptionPoints());
+}
+
+// The `z_hop_types` a machine's firmware can execute, one per active tool.
+//
+// `resolved` is the option as libslic3r serialises it ("Auto Lift,Slope
+// Lift"); a short vector is padded the way `ConfigOptionVector::get_at` reads
+// it, with the first value. libslic3r writes a spiral lift as G17 + G2/G3:
+// `Spiral Lift` always, `Auto Lift` on every layer change (GCode.cpp,
+// `change_layer`) and over overhangs (`needs_retraction`). Without arc
+// support those two become `Normal Lift`, a straight G1 up — what every tool
+// of a Protype machine got before the machine could say otherwise. `Normal`
+// and `Slope Lift` are straight G1 moves and stay as resolved.
+std::string firmware_z_hop_types(const std::string& resolved,
+                                 unsigned int count,
+                                 bool arc_moves_supported) {
+    std::vector<std::string> values;
+    std::string::size_type start = 0;
+    while (start <= resolved.size()) {
+        const auto comma = resolved.find(',', start);
+        const auto end = comma == std::string::npos ? resolved.size() : comma;
+        values.emplace_back(resolved.substr(start, end - start));
+        start = end + 1;
+    }
+    std::string out;
+    for (unsigned int i = 0; i < count; ++i) {
+        const std::string& value = i < values.size() ? values[i] : values.front();
+        const bool writes_arcs = value == "Auto Lift" || value == "Spiral Lift";
+        const bool keeps_value = !value.empty() && !(writes_arcs && !arc_moves_supported);
+        if (i > 0) out.push_back(',');
+        out += keeps_value ? value : std::string("Normal Lift");
+    }
+    return out;
 }
 
 // Rewrite the exclude-object ids to the order the objects first appear.
@@ -2649,18 +2686,17 @@ BridgeSliceOutcome run_slice(
                     set_ints_dynamic("bed_temperature", idex.bed_temperature);
                     set_ints("hot_plate_temp", idex.bed_temperature);
                 }
-                {
-                    std::string normal_lift;
-                    for (unsigned int i = 0; i < extruder_count; ++i) {
-                        if (i > 0) normal_lift.push_back(',');
-                        normal_lift += "Normal Lift";
-                    }
-                    // Orca's Auto/Spiral Z-hop emits G17 + G2/G3 arcs
-                    // independently of perimeter arc fitting. Protype
-                    // firmware accepts only linear moves, so keep Z-hop as
-                    // regular G1 segments for every active tool.
-                    config.set_deserialize_strict("z_hop_types", normal_lift);
-                }
+                // Orca's Auto/Spiral Z-hop emits G17 + G2/G3 arcs
+                // independently of perimeter arc fitting. Protype firmware
+                // (CD400) accepts only linear moves; a machine whose profile
+                // declares `arc_moves_supported` (QIDI X-Max 4: Klipper with
+                // `[gcode_arcs]`) keeps the lift its profile resolved to.
+                config.set_deserialize_strict(
+                    "z_hop_types",
+                    firmware_z_hop_types(
+                        config.opt_serialize("z_hop_types"),
+                        extruder_count,
+                        idex.arc_moves_supported));
                 config.set_key_value(
                     "layer_height", new Slic3r::ConfigOptionFloat(widen_mm(layer_height)));
 
@@ -4947,6 +4983,87 @@ uint64_t brep_sphere(double radius) {
 #endif
 }
 
+#ifdef WITH_LIBSLIC3R
+namespace {
+
+// Recognize a sampled corner only when its two straight neighbours are
+// tangent to the same circle and all chords follow that circle in order.
+// In particular, an inscribed regular polygon must keep its flat sides.
+size_t corner_chords(const std::vector<gp_Pnt>& points, size_t start) {
+    const size_t n = points.size();
+    constexpr size_t min_chords = 4;
+    if (n < min_chords + 2) return 0;
+    auto point = [&](size_t k) -> const gp_Pnt& { return points[(start + k) % n]; };
+    gce_MakeCirc fit(point(0), point(1), point(2));
+    if (!fit.IsDone()) return 0;
+    const gp_Circ& circle = fit.Value();
+    const gp_Dir normal = circle.Axis().Direction();
+    auto tangent = [&](const gp_Pnt& p) {
+        return normal.Crossed(gp_Dir(gp_Vec(circle.Location(), p)));
+    };
+    constexpr double tangent_tol = 1e-7; // radians
+    if (!tangent(point(0)).IsEqual(gp_Dir(gp_Vec(point(n - 1), point(0))), tangent_tol))
+        return 0;
+
+    // Bound the largest change from the literal polygon (arc to chord, mm).
+    constexpr double max_sagitta = 0.02;
+    size_t count = 0;
+    while (count < n - 2) {
+        const gp_Pnt& a = point(count);
+        const gp_Pnt& b = point(count + 1);
+        if (circle.Distance(b) > Precision::Confusion() ||
+            gp_Vec(a, b).Dot(gp_Vec(tangent(a))) <= 0.0 ||
+            circle.Distance(gp_Pnt((a.XYZ() + b.XYZ()) * 0.5)) > max_sagitta)
+            break;
+        ++count;
+    }
+    if (count < min_chords ||
+        !tangent(point(count)).IsEqual(gp_Dir(gp_Vec(point(count), point(count + 1))), tangent_tol))
+        return 0;
+    return count;
+}
+
+TopoDS_Face rounded_prism_face(const std::vector<gp_Pnt>& points) {
+    const size_t n = points.size();
+    // Start at a corner boundary so a run straddling vertex zero stays whole.
+    size_t start = 0;
+    while (start < n && corner_chords(points, start) == 0) ++start;
+    if (start == n) return {};
+
+    BRepBuilderAPI_MakeWire wire;
+    for (size_t i = start; i < start + n;) {
+        const size_t chords = corner_chords(points, i);
+        const gp_Pnt& a = points[i % n];
+        if (chords > start + n - i) return {};
+        if (chords != 0) {
+            const gp_Pnt& mid = points[(i + chords / 2) % n];
+            i += chords;
+            wire.Add(BRepBuilderAPI_MakeEdge(GC_MakeArcOfCircle(a, mid, points[i % n]).Value()));
+        } else {
+            ++i;
+            wire.Add(BRepBuilderAPI_MakeEdge(a, points[i % n]));
+        }
+    }
+    return BRepBuilderAPI_MakeFace(wire.Wire()).Face();
+}
+
+TopoDS_Face prism_face(const std::vector<gp_Pnt>& points) {
+    try {
+        TopoDS_Face rounded = rounded_prism_face(points);
+        // An arc can cross a nearby wall that its original chords cleared.
+        if (!rounded.IsNull() && BRepCheck_Analyzer(rounded).IsValid()) return rounded;
+    } catch (const Standard_Failure&) {
+        // Circle fitting is optional; the original polygon can still be valid.
+    }
+    BRepBuilderAPI_MakePolygon polygon;
+    for (const auto& p : points) polygon.Add(p);
+    polygon.Close();
+    return BRepBuilderAPI_MakeFace(polygon.Wire()).Face();
+}
+
+}  // namespace
+#endif
+
 uint64_t brep_prism(rust::Slice<const double> outline_xy, double height) {
 #ifdef WITH_LIBSLIC3R
     try {
@@ -4957,16 +5074,18 @@ uint64_t brep_prism(rust::Slice<const double> outline_xy, double height) {
         // the tree validator applies.
         if (points < 3) return 0;
         if (!(height > 0.0)) return 0;
-        BRepBuilderAPI_MakePolygon poly;
+        std::vector<gp_Pnt> outline;
+        outline.reserve(points);
         for (size_t i = 0; i < points; ++i) {
-            poly.Add(gp_Pnt(outline_xy[2 * i], outline_xy[2 * i + 1], 0.0));
+            gp_Pnt p(outline_xy[2 * i], outline_xy[2 * i + 1], 0.0);
+            if (outline.empty() || !p.IsEqual(outline.back(), Precision::Confusion()))
+                outline.push_back(p);
         }
-        poly.Close();
-        if (!poly.IsDone()) return 0;
-        BRepBuilderAPI_MakeFace face(poly.Wire());
-        if (!face.IsDone()) return 0;
+        if (outline.size() > 1 && outline.front().IsEqual(outline.back(), Precision::Confusion()))
+            outline.pop_back();
+        if (outline.size() < 3) return 0;
         return brep_store(
-            BRepPrimAPI_MakePrism(face.Face(), gp_Vec(0.0, 0.0, height)).Shape());
+            BRepPrimAPI_MakePrism(prism_face(outline), gp_Vec(0.0, 0.0, height)).Shape());
     } catch (const Standard_Failure&) {
         return 0;
     }
@@ -4993,7 +5112,7 @@ bool edge_matches(const TopoDS_Edge& edge, uint8_t selector, const Bnd_Box& body
     if (selector == 0) return true;
 
     Bnd_Box span;
-    BRepBndLib::Add(edge, span);
+    BRepBndLib::AddOptimal(edge, span, false, false);
     if (span.IsVoid()) return false;
     double x0, y0, z0, x1, y1, z1;
     span.Get(x0, y0, z0, x1, y1, z1);
@@ -5026,7 +5145,8 @@ uint64_t brep_fillet(uint64_t handle, double radius, uint8_t selector) {
         if (!(radius > 0.0)) return 0;
 
         Bnd_Box body;
-        BRepBndLib::Add(shape, body);
+        // Add() can extend a chamfered body's bounds past its actual cap.
+        if (selector != 0) BRepBndLib::AddOptimal(shape, body, false, false);
 
         // MapShapes, not TopExp_Explorer: the explorer hands out an edge
         // once per adjacent face, and adding the same edge twice makes
@@ -5066,7 +5186,8 @@ uint64_t brep_chamfer(uint64_t handle, double distance, uint8_t selector) {
         if (!(distance > 0.0)) return 0;
 
         Bnd_Box body;
-        BRepBndLib::Add(shape, body);
+        // Add() can extend a chamfered body's bounds past its actual cap.
+        if (selector != 0) BRepBndLib::AddOptimal(shape, body, false, false);
 
         TopTools_IndexedMapOfShape edges;
         TopExp::MapShapes(shape, TopAbs_EDGE, edges);

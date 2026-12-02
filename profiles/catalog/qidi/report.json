@@ -1,176 +1,183 @@
 {
  "carried_ahead": {},
  "counts": {
-  "extruder": 32,
-  "filament": 1112,
-  "machine": 32,
-  "process": 171
+  "extruder": 40,
+  "filament": 1494,
+  "machine": 40,
+  "process": 204
  },
  "derived_not_in_schema": {},
  "dropped_keys": {
   "filament": {
-   "additional_cooling_fan_speed": 760,
-   "additional_cooling_fan_speed_unseal": 555,
-   "bed_type": 1111,
-   "box_temperature": 559,
-   "box_temperature_range_high": 574,
-   "box_temperature_range_low": 559,
-   "chamber_temperatures": 15,
-   "cool_plate_temp": 1111,
-   "cool_plate_temp_initial_layer": 1111,
+   "additional_cooling_fan_speed": 1142,
+   "additional_cooling_fan_speed_unseal": 730,
+   "additional_fan_full_speed_layer": 382,
+   "bed_type": 1493,
+   "box_temperature": 941,
+   "box_temperature_range_high": 956,
+   "box_temperature_range_low": 941,
+   "chamber_temperatures": 397,
+   "close_additional_fan_first_x_layers": 382,
+   "cool_plate_temp": 1493,
+   "cool_plate_temp_initial_layer": 1493,
    "dont_slow_down_outer_wall": 927,
    "enable_overhang_bridge_fan": 211,
    "enable_volume_fan": 3,
-   "eng_plate_temp": 1111,
-   "eng_plate_temp_initial_layer": 1111,
-   "fan_cooling_layer_time": 1111,
-   "filament_adhesiveness_category": 586,
-   "filament_cooling_before_tower": 184,
-   "filament_deretraction_speed": 1111,
-   "filament_dev_ams_drying_ams_limitations": 368,
-   "filament_dev_ams_drying_heat_distortion_temperature": 368,
-   "filament_dev_ams_drying_temperature": 368,
-   "filament_dev_ams_drying_time": 368,
-   "filament_dev_chamber_drying_bed_temperature": 368,
-   "filament_dev_chamber_drying_time": 368,
-   "filament_dev_drying_cooling_temperature": 368,
-   "filament_dev_drying_softening_temperature": 368,
-   "filament_flush_temp": 552,
-   "filament_flush_volumetric_speed": 552,
+   "eng_plate_temp": 1493,
+   "eng_plate_temp_initial_layer": 1493,
+   "fan_cooling_layer_time": 1493,
+   "filament_adhesiveness_category": 968,
+   "filament_cooling_before_tower": 566,
+   "filament_deretraction_speed": 1493,
+   "filament_dev_ams_drying_ams_limitations": 750,
+   "filament_dev_ams_drying_heat_distortion_temperature": 750,
+   "filament_dev_ams_drying_temperature": 750,
+   "filament_dev_ams_drying_time": 750,
+   "filament_dev_chamber_drying_bed_temperature": 750,
+   "filament_dev_chamber_drying_time": 750,
+   "filament_dev_drying_cooling_temperature": 750,
+   "filament_dev_drying_softening_temperature": 750,
+   "filament_extruder_compatibility": 382,
+   "filament_flush_temp": 934,
+   "filament_flush_volumetric_speed": 934,
    "filament_long_retractions_when_ec": 552,
-   "filament_minimal_purge_on_wipe_tower": 1111,
-   "filament_pre_cooling_temperature": 552,
-   "filament_prime_volume": 184,
-   "filament_ramming_travel_time": 552,
-   "filament_ramming_volumetric_speed": 552,
-   "filament_retract_before_wipe": 1111,
-   "filament_retract_restart_extra": 1111,
-   "filament_retract_when_changing_layer": 1111,
+   "filament_minimal_purge_on_wipe_tower": 1493,
+   "filament_pre_cooling_temperature": 934,
+   "filament_prime_volume": 566,
+   "filament_ramming_travel_time": 934,
+   "filament_ramming_volumetric_speed": 934,
+   "filament_retract_before_wipe": 1493,
+   "filament_retract_restart_extra": 1493,
+   "filament_retract_when_changing_layer": 1493,
    "filament_retraction_distances_when_ec": 552,
-   "filament_retraction_minimum_travel": 1111,
-   "filament_tower_interface_pre_extrusion_dist": 368,
-   "filament_tower_interface_pre_extrusion_length": 368,
-   "filament_tower_interface_print_temp": 368,
-   "filament_tower_interface_purge_volume": 368,
-   "filament_tower_ironing_area": 368,
+   "filament_retraction_minimum_travel": 1493,
+   "filament_tower_interface_pre_extrusion_dist": 750,
+   "filament_tower_interface_pre_extrusion_length": 750,
+   "filament_tower_interface_print_temp": 750,
+   "filament_tower_interface_purge_volume": 750,
+   "filament_tower_ironing_area": 750,
    "filament_velocity_adaptation_factor": 184,
-   "filament_wipe": 1111,
-   "filament_wipe_distance": 1111,
-   "filament_z_hop": 1111,
-   "filament_z_hop_types": 1111,
-   "full_fan_speed_layer": 1111,
-   "impact_strength_z": 391,
+   "filament_wipe": 1493,
+   "filament_wipe_distance": 1493,
+   "filament_z_hop": 1493,
+   "filament_z_hop_types": 1493,
+   "full_fan_speed_layer": 1493,
+   "impact_strength_z": 635,
    "no_slow_down_for_cooling_on_outwalls": 184,
-   "overhang_fan_speed": 1111,
-   "overhang_fan_threshold": 1111,
+   "overhang_fan_speed": 1493,
+   "overhang_fan_threshold": 1493,
    "required_nozzle_HRC": 79,
-   "slow_down_min_speed": 1111,
-   "supertack_plate_temp": 1103,
-   "supertack_plate_temp_initial_layer": 1103,
-   "temperature_vitrification": 1111,
-   "textured_cool_plate_temp": 1099,
-   "textured_cool_plate_temp_initial_layer": 1099,
-   "textured_plate_temp": 1099,
-   "textured_plate_temp_initial_layer": 1099
+   "slow_down_min_speed": 1493,
+   "supertack_plate_temp": 1485,
+   "supertack_plate_temp_initial_layer": 1485,
+   "temperature_vitrification": 1493,
+   "textured_cool_plate_temp": 1481,
+   "textured_cool_plate_temp_initial_layer": 1481,
+   "textured_plate_temp": 1481,
+   "textured_plate_temp_initial_layer": 1481
   },
   "machine": {
-   "auto_disable_filter_on_overheat": 3,
-   "auxiliary_fan": 31,
-   "box_id": 11,
-   "cooling_filter_enabled": 3,
+   "auto_disable_filter_on_overheat": 11,
+   "auxiliary_fan": 39,
+   "box_id": 19,
+   "cooling_filter_enabled": 11,
    "cooling_tube_length": 8,
    "cooling_tube_retraction": 8,
-   "enable_long_retraction_when_cut": 11,
+   "default_bed_type": 4,
+   "enable_long_retraction_when_cut": 19,
    "extra_loading_move": 8,
-   "extruder_clearance_dist_to_rod": 11,
-   "extruder_clearance_max_radius": 11,
-   "extruder_colour": 31,
-   "extruder_max_nozzle_count": 3,
-   "fan_direction": 3,
-   "group_algo_with_time": 3,
-   "is_support_3mf": 11,
+   "extruder_clearance_dist_to_rod": 19,
+   "extruder_clearance_max_radius": 19,
+   "extruder_colour": 39,
+   "extruder_max_nozzle_count": 11,
+   "fan_direction": 11,
+   "group_algo_with_time": 11,
+   "is_support_3mf": 19,
    "is_support_air_condition": 3,
-   "is_support_mqtt": 3,
-   "is_support_timelapse": 11,
-   "machine_hotend_change_time": 3,
-   "machine_load_filament_time": 11,
-   "machine_max_acceleration_e": 31,
-   "machine_max_acceleration_retracting": 31,
-   "machine_max_acceleration_travel": 19,
-   "machine_max_acceleration_z": 31,
-   "machine_max_jerk_e": 31,
-   "machine_max_jerk_y": 31,
-   "machine_max_jerk_z": 31,
-   "machine_min_extruding_rate": 31,
-   "machine_min_travel_rate": 31,
-   "machine_switch_extruder_time": 11,
-   "machine_unload_filament_time": 11,
-   "nozzle_volume": 11,
+   "is_support_bed_leveling_force": 4,
+   "is_support_mqtt": 11,
+   "is_support_polar_cooler": 8,
+   "is_support_timelapse": 19,
+   "machine_hotend_change_time": 11,
+   "machine_load_filament_time": 19,
+   "machine_max_acceleration_e": 39,
+   "machine_max_acceleration_retracting": 39,
+   "machine_max_acceleration_travel": 27,
+   "machine_max_acceleration_z": 39,
+   "machine_max_jerk_e": 39,
+   "machine_max_jerk_y": 39,
+   "machine_max_jerk_z": 39,
+   "machine_min_extruding_rate": 39,
+   "machine_min_travel_rate": 39,
+   "machine_switch_extruder_time": 19,
+   "machine_unload_filament_time": 19,
+   "nozzle_volume": 19,
    "parking_pos_retraction": 8,
-   "printer_agent": 15,
-   "printer_structure": 11,
-   "printer_technology": 31,
-   "retract_restart_extra_toolchange": 31,
-   "scan_first_layer": 31,
-   "single_extruder_multi_material": 31,
-   "support_air_filtration": 11,
-   "support_box_temp_control": 11,
-   "support_cooling_filter": 3,
-   "support_multi_bed_types": 11,
-   "thumbnail_size": 11,
-   "use_3mf": 11,
-   "wipe_tower_type": 31
+   "printer_agent": 19,
+   "printer_structure": 19,
+   "printer_technology": 39,
+   "retract_restart_extra_toolchange": 39,
+   "scan_first_layer": 39,
+   "single_extruder_multi_material": 39,
+   "support_air_filtration": 19,
+   "support_box_temp_control": 19,
+   "support_cooling_filter": 11,
+   "support_multi_bed_types": 19,
+   "thumbnail_size": 19,
+   "use_3mf": 19,
+   "wipe_tower_type": 39
   },
   "process": {
-   "apply_top_surface_compensation": 16,
-   "avoid_crossing_wall_includes_support": 16,
-   "bottom_color_penetration_layers": 16,
-   "circle_compensation_manual_offset": 16,
-   "detect_floating_vertical_shell": 16,
-   "embedding_wall_into_infill": 16,
-   "enable_circle_compensation": 16,
-   "enable_height_slowdown": 16,
-   "enable_prime_tower": 170,
-   "enable_support_ironing": 170,
-   "enable_tower_interface_features": 170,
-   "enable_wrapping_detection": 16,
-   "filename_format": 170,
-   "infill_instead_top_bottom_surfaces": 16,
-   "infill_rotate_step": 16,
-   "infill_shift_step": 16,
-   "initial_layer_travel_acceleration": 16,
-   "interface_shells": 170,
-   "locked_skeleton_infill_pattern": 16,
-   "locked_skin_infill_pattern": 16,
-   "override_filament_scarf_seam_setting": 16,
-   "prime_tower_enable_framework": 16,
-   "prime_tower_flat_ironing": 16,
-   "prime_tower_lift_height": 16,
-   "prime_tower_lift_speed": 16,
-   "prime_tower_max_speed": 16,
-   "prime_tower_width": 170,
-   "seam_placement_away_from_overhangs": 16,
-   "seam_slope_gap": 16,
-   "slowdown_end_acc": 16,
-   "slowdown_end_height": 16,
-   "slowdown_end_speed": 16,
-   "slowdown_start_acc": 16,
-   "slowdown_start_height": 16,
-   "slowdown_start_speed": 16,
-   "smooth_speed_discontinuity_area": 16,
-   "sparse_infill_lattice_angle_1": 170,
-   "sparse_infill_lattice_angle_2": 170,
-   "standby_temperature_delta": 170,
-   "support_ironing_direction": 170,
-   "support_ironing_inset": 170,
-   "support_ironing_speed": 170,
-   "symmetric_infill_y_axis": 16,
-   "top_color_penetration_layers": 16,
-   "travel_short_distance_acceleration": 170,
-   "vertical_shell_speed": 16,
-   "wall_infill_order": 170,
-   "wipe_tower_no_sparse_layers": 170,
-   "z_direction_outwall_speed_continuous": 16
+   "apply_top_surface_compensation": 49,
+   "avoid_crossing_wall_includes_support": 49,
+   "bottom_color_penetration_layers": 49,
+   "circle_compensation_manual_offset": 49,
+   "detect_floating_vertical_shell": 49,
+   "embedding_wall_into_infill": 49,
+   "enable_circle_compensation": 49,
+   "enable_height_slowdown": 49,
+   "enable_prime_tower": 203,
+   "enable_support_ironing": 203,
+   "enable_tower_interface_features": 203,
+   "enable_wrapping_detection": 49,
+   "filename_format": 203,
+   "infill_instead_top_bottom_surfaces": 49,
+   "infill_rotate_step": 49,
+   "infill_shift_step": 49,
+   "initial_layer_travel_acceleration": 49,
+   "interface_shells": 203,
+   "locked_skeleton_infill_pattern": 49,
+   "locked_skin_infill_pattern": 49,
+   "override_filament_scarf_seam_setting": 49,
+   "prime_tower_brim_width": 28,
+   "prime_tower_enable_framework": 49,
+   "prime_tower_flat_ironing": 49,
+   "prime_tower_lift_height": 49,
+   "prime_tower_lift_speed": 49,
+   "prime_tower_max_speed": 49,
+   "prime_tower_width": 203,
+   "seam_placement_away_from_overhangs": 49,
+   "seam_slope_gap": 49,
+   "slowdown_end_acc": 49,
+   "slowdown_end_height": 49,
+   "slowdown_end_speed": 49,
+   "slowdown_start_acc": 49,
+   "slowdown_start_height": 49,
+   "slowdown_start_speed": 49,
+   "smooth_speed_discontinuity_area": 49,
+   "sparse_infill_lattice_angle_1": 203,
+   "sparse_infill_lattice_angle_2": 203,
+   "standby_temperature_delta": 203,
+   "support_ironing_direction": 203,
+   "support_ironing_inset": 203,
+   "support_ironing_speed": 203,
+   "symmetric_infill_y_axis": 49,
+   "top_color_penetration_layers": 49,
+   "travel_short_distance_acceleration": 203,
+   "vertical_shell_speed": 49,
+   "wall_infill_order": 203,
+   "wipe_tower_no_sparse_layers": 203,
+   "z_direction_outwall_speed_continuous": 49
   }
  },
  "hand_kits": {
@@ -178,6 +185,7 @@
    "additions": {
     "machine": {
      "bed_assets": true,
+     "drop_start_lines": [],
      "from_orca": [
       "thumbnails"
      ],
@@ -197,6 +205,7 @@
    "file": {
     "blob": "78ea68f20bea38ffbca7ddf681c1ae009a12a303",
     "commit": "e2462f96e6447492b197cf4b9211d50167f0d49e",
+    "mirror_tag": "slicer-v0.1.39",
     "path": "scripts/profiles/kits/qidi.json"
    },
    "presets": {
@@ -224,6 +233,7 @@
   "Qidi Q1 Pro 0.2 nozzle": {
    "machine_max_acceleration_extruding": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -233,6 +243,7 @@
    },
    "machine_max_acceleration_travel": {
     "cfg": 20000,
+    "dropped": true,
     "profile": null,
     "result": [
      "20000"
@@ -240,6 +251,7 @@
    },
    "machine_max_acceleration_x": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -249,6 +261,7 @@
    },
    "machine_max_acceleration_y": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -258,6 +271,7 @@
    },
    "machine_max_acceleration_z": {
     "cfg": 500,
+    "dropped": true,
     "profile": [
      "500"
     ],
@@ -267,6 +281,7 @@
    },
    "machine_max_jerk_x": {
     "cfg": 8,
+    "dropped": false,
     "profile": [
      "8",
      "8"
@@ -278,6 +293,7 @@
    },
    "machine_max_jerk_y": {
     "cfg": 8,
+    "dropped": true,
     "profile": [
      "8",
      "8"
@@ -289,6 +305,7 @@
    },
    "machine_max_speed_x": {
     "cfg": 600,
+    "dropped": false,
     "profile": [
      "600"
     ],
@@ -298,6 +315,7 @@
    },
    "machine_max_speed_y": {
     "cfg": 600,
+    "dropped": false,
     "profile": [
      "600"
     ],
@@ -307,6 +325,7 @@
    },
    "machine_max_speed_z": {
     "cfg": 10,
+    "dropped": false,
     "profile": [
      "10"
     ],
@@ -318,6 +337,7 @@
   "Qidi Q1 Pro 0.4 nozzle": {
    "machine_max_acceleration_extruding": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -327,6 +347,7 @@
    },
    "machine_max_acceleration_travel": {
     "cfg": 20000,
+    "dropped": true,
     "profile": null,
     "result": [
      "20000"
@@ -334,6 +355,7 @@
    },
    "machine_max_acceleration_x": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -343,6 +365,7 @@
    },
    "machine_max_acceleration_y": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -352,6 +375,7 @@
    },
    "machine_max_acceleration_z": {
     "cfg": 500,
+    "dropped": true,
     "profile": [
      "500"
     ],
@@ -361,6 +385,7 @@
    },
    "machine_max_jerk_x": {
     "cfg": 8,
+    "dropped": false,
     "profile": [
      "8",
      "8"
@@ -372,6 +397,7 @@
    },
    "machine_max_jerk_y": {
     "cfg": 8,
+    "dropped": true,
     "profile": [
      "8",
      "8"
@@ -383,6 +409,7 @@
    },
    "machine_max_speed_x": {
     "cfg": 600,
+    "dropped": false,
     "profile": [
      "600"
     ],
@@ -392,6 +419,7 @@
    },
    "machine_max_speed_y": {
     "cfg": 600,
+    "dropped": false,
     "profile": [
      "600"
     ],
@@ -401,6 +429,7 @@
    },
    "machine_max_speed_z": {
     "cfg": 10,
+    "dropped": false,
     "profile": [
      "10"
     ],
@@ -412,6 +441,7 @@
   "Qidi Q1 Pro 0.6 nozzle": {
    "machine_max_acceleration_extruding": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -421,6 +451,7 @@
    },
    "machine_max_acceleration_travel": {
     "cfg": 20000,
+    "dropped": true,
     "profile": null,
     "result": [
      "20000"
@@ -428,6 +459,7 @@
    },
    "machine_max_acceleration_x": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -437,6 +469,7 @@
    },
    "machine_max_acceleration_y": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -446,6 +479,7 @@
    },
    "machine_max_acceleration_z": {
     "cfg": 500,
+    "dropped": true,
     "profile": [
      "500"
     ],
@@ -455,6 +489,7 @@
    },
    "machine_max_jerk_x": {
     "cfg": 8,
+    "dropped": false,
     "profile": [
      "8",
      "8"
@@ -466,6 +501,7 @@
    },
    "machine_max_jerk_y": {
     "cfg": 8,
+    "dropped": true,
     "profile": [
      "8",
      "8"
@@ -477,6 +513,7 @@
    },
    "machine_max_speed_x": {
     "cfg": 600,
+    "dropped": false,
     "profile": [
      "600"
     ],
@@ -486,6 +523,7 @@
    },
    "machine_max_speed_y": {
     "cfg": 600,
+    "dropped": false,
     "profile": [
      "600"
     ],
@@ -495,6 +533,7 @@
    },
    "machine_max_speed_z": {
     "cfg": 10,
+    "dropped": false,
     "profile": [
      "10"
     ],
@@ -506,6 +545,7 @@
   "Qidi Q1 Pro 0.8 nozzle": {
    "machine_max_acceleration_extruding": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -515,6 +555,7 @@
    },
    "machine_max_acceleration_travel": {
     "cfg": 20000,
+    "dropped": true,
     "profile": null,
     "result": [
      "20000"
@@ -522,6 +563,7 @@
    },
    "machine_max_acceleration_x": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -531,6 +573,7 @@
    },
    "machine_max_acceleration_y": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -540,6 +583,7 @@
    },
    "machine_max_acceleration_z": {
     "cfg": 500,
+    "dropped": true,
     "profile": [
      "500"
     ],
@@ -549,6 +593,7 @@
    },
    "machine_max_jerk_x": {
     "cfg": 8,
+    "dropped": false,
     "profile": [
      "8",
      "8"
@@ -560,6 +605,7 @@
    },
    "machine_max_jerk_y": {
     "cfg": 8,
+    "dropped": true,
     "profile": [
      "8",
      "8"
@@ -571,6 +617,7 @@
    },
    "machine_max_speed_x": {
     "cfg": 600,
+    "dropped": false,
     "profile": [
      "600"
     ],
@@ -580,6 +627,7 @@
    },
    "machine_max_speed_y": {
     "cfg": 600,
+    "dropped": false,
     "profile": [
      "600"
     ],
@@ -589,6 +637,7 @@
    },
    "machine_max_speed_z": {
     "cfg": 10,
+    "dropped": false,
     "profile": [
      "10"
     ],
@@ -600,6 +649,7 @@
   "Qidi Q2 0.2 nozzle": {
    "machine_max_acceleration_extruding": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000",
      "20000"
@@ -611,6 +661,7 @@
    },
    "machine_max_acceleration_travel": {
     "cfg": 20000,
+    "dropped": true,
     "profile": [
      "9000",
      "9000"
@@ -622,6 +673,7 @@
    },
    "machine_max_acceleration_x": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -631,6 +683,7 @@
    },
    "machine_max_acceleration_y": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -640,6 +693,7 @@
    },
    "machine_max_acceleration_z": {
     "cfg": 500,
+    "dropped": true,
     "profile": [
      "500"
     ],
@@ -649,6 +703,7 @@
    },
    "machine_max_jerk_x": {
     "cfg": 8,
+    "dropped": false,
     "profile": [
      "9",
      "9"
@@ -660,6 +715,7 @@
    },
    "machine_max_jerk_y": {
     "cfg": 8,
+    "dropped": true,
     "profile": [
      "9",
      "9"
@@ -671,6 +727,7 @@
    },
    "machine_max_speed_x": {
     "cfg": 600,
+    "dropped": false,
     "profile": [
      "600"
     ],
@@ -680,6 +737,7 @@
    },
    "machine_max_speed_y": {
     "cfg": 600,
+    "dropped": false,
     "profile": [
      "600"
     ],
@@ -689,6 +747,7 @@
    },
    "machine_max_speed_z": {
     "cfg": 20,
+    "dropped": false,
     "profile": [
      "20",
      "20"
@@ -702,6 +761,7 @@
   "Qidi Q2 0.4 nozzle": {
    "machine_max_acceleration_extruding": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000",
      "20000"
@@ -713,6 +773,7 @@
    },
    "machine_max_acceleration_travel": {
     "cfg": 20000,
+    "dropped": true,
     "profile": [
      "9000",
      "9000"
@@ -724,6 +785,7 @@
    },
    "machine_max_acceleration_x": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -733,6 +795,7 @@
    },
    "machine_max_acceleration_y": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -742,6 +805,7 @@
    },
    "machine_max_acceleration_z": {
     "cfg": 500,
+    "dropped": true,
     "profile": [
      "500"
     ],
@@ -751,6 +815,7 @@
    },
    "machine_max_jerk_x": {
     "cfg": 8,
+    "dropped": false,
     "profile": [
      "9",
      "9"
@@ -762,6 +827,7 @@
    },
    "machine_max_jerk_y": {
     "cfg": 8,
+    "dropped": true,
     "profile": [
      "9",
      "9"
@@ -773,6 +839,7 @@
    },
    "machine_max_speed_x": {
     "cfg": 600,
+    "dropped": false,
     "profile": [
      "600"
     ],
@@ -782,6 +849,7 @@
    },
    "machine_max_speed_y": {
     "cfg": 600,
+    "dropped": false,
     "profile": [
      "600"
     ],
@@ -791,6 +859,7 @@
    },
    "machine_max_speed_z": {
     "cfg": 20,
+    "dropped": false,
     "profile": [
      "20",
      "20"
@@ -804,6 +873,7 @@
   "Qidi Q2 0.6 nozzle": {
    "machine_max_acceleration_extruding": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000",
      "20000"
@@ -815,6 +885,7 @@
    },
    "machine_max_acceleration_travel": {
     "cfg": 20000,
+    "dropped": true,
     "profile": [
      "9000",
      "9000"
@@ -826,6 +897,7 @@
    },
    "machine_max_acceleration_x": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -835,6 +907,7 @@
    },
    "machine_max_acceleration_y": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -844,6 +917,7 @@
    },
    "machine_max_acceleration_z": {
     "cfg": 500,
+    "dropped": true,
     "profile": [
      "500"
     ],
@@ -853,6 +927,7 @@
    },
    "machine_max_jerk_x": {
     "cfg": 8,
+    "dropped": false,
     "profile": [
      "9",
      "9"
@@ -864,6 +939,7 @@
    },
    "machine_max_jerk_y": {
     "cfg": 8,
+    "dropped": true,
     "profile": [
      "9",
      "9"
@@ -875,6 +951,7 @@
    },
    "machine_max_speed_x": {
     "cfg": 600,
+    "dropped": false,
     "profile": [
      "600"
     ],
@@ -884,6 +961,7 @@
    },
    "machine_max_speed_y": {
     "cfg": 600,
+    "dropped": false,
     "profile": [
      "600"
     ],
@@ -893,6 +971,7 @@
    },
    "machine_max_speed_z": {
     "cfg": 20,
+    "dropped": false,
     "profile": [
      "20",
      "20"
@@ -906,6 +985,7 @@
   "Qidi Q2 0.8 nozzle": {
    "machine_max_acceleration_extruding": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000",
      "20000"
@@ -917,6 +997,7 @@
    },
    "machine_max_acceleration_travel": {
     "cfg": 20000,
+    "dropped": true,
     "profile": [
      "9000",
      "9000"
@@ -928,6 +1009,7 @@
    },
    "machine_max_acceleration_x": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -937,6 +1019,7 @@
    },
    "machine_max_acceleration_y": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -946,6 +1029,7 @@
    },
    "machine_max_acceleration_z": {
     "cfg": 500,
+    "dropped": true,
     "profile": [
      "500"
     ],
@@ -955,6 +1039,7 @@
    },
    "machine_max_jerk_x": {
     "cfg": 8,
+    "dropped": false,
     "profile": [
      "9",
      "9"
@@ -966,6 +1051,7 @@
    },
    "machine_max_jerk_y": {
     "cfg": 8,
+    "dropped": true,
     "profile": [
      "9",
      "9"
@@ -977,6 +1063,7 @@
    },
    "machine_max_speed_x": {
     "cfg": 600,
+    "dropped": false,
     "profile": [
      "600"
     ],
@@ -986,6 +1073,7 @@
    },
    "machine_max_speed_y": {
     "cfg": 600,
+    "dropped": false,
     "profile": [
      "600"
     ],
@@ -995,6 +1083,7 @@
    },
    "machine_max_speed_z": {
     "cfg": 20,
+    "dropped": false,
     "profile": [
      "20",
      "20"
@@ -1008,6 +1097,7 @@
   "Qidi X-Max 4 0.2 nozzle": {
    "machine_max_acceleration_extruding": {
     "cfg": 30000,
+    "dropped": false,
     "profile": [
      "20000",
      "20000"
@@ -1019,6 +1109,7 @@
    },
    "machine_max_acceleration_travel": {
     "cfg": 30000,
+    "dropped": true,
     "profile": [
      "9000",
      "9000"
@@ -1030,6 +1121,7 @@
    },
    "machine_max_acceleration_x": {
     "cfg": 30000,
+    "dropped": false,
     "profile": [
      "30000",
      "30000"
@@ -1041,6 +1133,7 @@
    },
    "machine_max_acceleration_y": {
     "cfg": 30000,
+    "dropped": false,
     "profile": [
      "30000",
      "30000"
@@ -1052,6 +1145,7 @@
    },
    "machine_max_acceleration_z": {
     "cfg": 500,
+    "dropped": true,
     "profile": [
      "500"
     ],
@@ -1061,6 +1155,7 @@
    },
    "machine_max_jerk_x": {
     "cfg": 8,
+    "dropped": false,
     "profile": [
      "9",
      "9"
@@ -1072,6 +1167,7 @@
    },
    "machine_max_jerk_y": {
     "cfg": 8,
+    "dropped": true,
     "profile": [
      "9",
      "9"
@@ -1083,6 +1179,7 @@
    },
    "machine_max_speed_x": {
     "cfg": 800,
+    "dropped": false,
     "profile": [
      "800",
      "800"
@@ -1094,6 +1191,7 @@
    },
    "machine_max_speed_y": {
     "cfg": 800,
+    "dropped": false,
     "profile": [
      "800",
      "800"
@@ -1105,6 +1203,7 @@
    },
    "machine_max_speed_z": {
     "cfg": 10,
+    "dropped": false,
     "profile": [
      "20",
      "20"
@@ -1118,6 +1217,7 @@
   "Qidi X-Max 4 0.6 nozzle": {
    "machine_max_acceleration_extruding": {
     "cfg": 30000,
+    "dropped": false,
     "profile": [
      "20000",
      "20000"
@@ -1129,6 +1229,7 @@
    },
    "machine_max_acceleration_travel": {
     "cfg": 30000,
+    "dropped": true,
     "profile": [
      "9000",
      "9000"
@@ -1140,6 +1241,7 @@
    },
    "machine_max_acceleration_x": {
     "cfg": 30000,
+    "dropped": false,
     "profile": [
      "30000",
      "30000"
@@ -1151,6 +1253,7 @@
    },
    "machine_max_acceleration_y": {
     "cfg": 30000,
+    "dropped": false,
     "profile": [
      "30000",
      "30000"
@@ -1162,6 +1265,7 @@
    },
    "machine_max_acceleration_z": {
     "cfg": 500,
+    "dropped": true,
     "profile": [
      "500"
     ],
@@ -1171,6 +1275,7 @@
    },
    "machine_max_jerk_x": {
     "cfg": 8,
+    "dropped": false,
     "profile": [
      "9",
      "9"
@@ -1182,6 +1287,7 @@
    },
    "machine_max_jerk_y": {
     "cfg": 8,
+    "dropped": true,
     "profile": [
      "9",
      "9"
@@ -1193,6 +1299,7 @@
    },
    "machine_max_speed_x": {
     "cfg": 800,
+    "dropped": false,
     "profile": [
      "800",
      "800"
@@ -1204,6 +1311,7 @@
    },
    "machine_max_speed_y": {
     "cfg": 800,
+    "dropped": false,
     "profile": [
      "800",
      "800"
@@ -1215,6 +1323,7 @@
    },
    "machine_max_speed_z": {
     "cfg": 10,
+    "dropped": false,
     "profile": [
      "20",
      "20"
@@ -1228,6 +1337,7 @@
   "Qidi X-Max 4 0.8 nozzle": {
    "machine_max_acceleration_extruding": {
     "cfg": 30000,
+    "dropped": false,
     "profile": [
      "20000",
      "20000"
@@ -1239,6 +1349,7 @@
    },
    "machine_max_acceleration_travel": {
     "cfg": 30000,
+    "dropped": true,
     "profile": [
      "9000",
      "9000"
@@ -1250,6 +1361,7 @@
    },
    "machine_max_acceleration_x": {
     "cfg": 30000,
+    "dropped": false,
     "profile": [
      "30000",
      "30000"
@@ -1261,6 +1373,7 @@
    },
    "machine_max_acceleration_y": {
     "cfg": 30000,
+    "dropped": false,
     "profile": [
      "30000",
      "30000"
@@ -1272,6 +1385,7 @@
    },
    "machine_max_acceleration_z": {
     "cfg": 500,
+    "dropped": true,
     "profile": [
      "500"
     ],
@@ -1281,6 +1395,7 @@
    },
    "machine_max_jerk_x": {
     "cfg": 8,
+    "dropped": false,
     "profile": [
      "9",
      "9"
@@ -1292,6 +1407,7 @@
    },
    "machine_max_jerk_y": {
     "cfg": 8,
+    "dropped": true,
     "profile": [
      "9",
      "9"
@@ -1303,6 +1419,7 @@
    },
    "machine_max_speed_x": {
     "cfg": 800,
+    "dropped": false,
     "profile": [
      "800",
      "800"
@@ -1314,6 +1431,7 @@
    },
    "machine_max_speed_y": {
     "cfg": 800,
+    "dropped": false,
     "profile": [
      "800",
      "800"
@@ -1325,6 +1443,7 @@
    },
    "machine_max_speed_z": {
     "cfg": 10,
+    "dropped": false,
     "profile": [
      "20",
      "20"
@@ -1338,6 +1457,7 @@
   "Qidi X-Plus 4 0.2 nozzle": {
    "machine_max_acceleration_extruding": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -1347,6 +1467,7 @@
    },
    "machine_max_acceleration_travel": {
     "cfg": 20000,
+    "dropped": true,
     "profile": null,
     "result": [
      "20000"
@@ -1354,6 +1475,7 @@
    },
    "machine_max_acceleration_x": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -1363,6 +1485,7 @@
    },
    "machine_max_acceleration_y": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -1372,6 +1495,7 @@
    },
    "machine_max_acceleration_z": {
     "cfg": 500,
+    "dropped": true,
     "profile": [
      "500"
     ],
@@ -1381,6 +1505,7 @@
    },
    "machine_max_jerk_x": {
     "cfg": 8,
+    "dropped": false,
     "profile": [
      "9",
      "9"
@@ -1392,6 +1517,7 @@
    },
    "machine_max_jerk_y": {
     "cfg": 8,
+    "dropped": true,
     "profile": [
      "9",
      "9"
@@ -1403,6 +1529,7 @@
    },
    "machine_max_speed_x": {
     "cfg": 600,
+    "dropped": false,
     "profile": [
      "600"
     ],
@@ -1412,6 +1539,7 @@
    },
    "machine_max_speed_y": {
     "cfg": 600,
+    "dropped": false,
     "profile": [
      "600"
     ],
@@ -1421,6 +1549,7 @@
    },
    "machine_max_speed_z": {
     "cfg": 20,
+    "dropped": false,
     "profile": [
      "20",
      "20"
@@ -1434,6 +1563,7 @@
   "Qidi X-Plus 4 0.4 nozzle": {
    "machine_max_acceleration_extruding": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -1443,6 +1573,7 @@
    },
    "machine_max_acceleration_travel": {
     "cfg": 20000,
+    "dropped": true,
     "profile": null,
     "result": [
      "20000"
@@ -1450,6 +1581,7 @@
    },
    "machine_max_acceleration_x": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -1459,6 +1591,7 @@
    },
    "machine_max_acceleration_y": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -1468,6 +1601,7 @@
    },
    "machine_max_acceleration_z": {
     "cfg": 500,
+    "dropped": true,
     "profile": [
      "500"
     ],
@@ -1477,6 +1611,7 @@
    },
    "machine_max_jerk_x": {
     "cfg": 8,
+    "dropped": false,
     "profile": [
      "9",
      "9"
@@ -1488,6 +1623,7 @@
    },
    "machine_max_jerk_y": {
     "cfg": 8,
+    "dropped": true,
     "profile": [
      "9",
      "9"
@@ -1499,6 +1635,7 @@
    },
    "machine_max_speed_x": {
     "cfg": 600,
+    "dropped": false,
     "profile": [
      "600"
     ],
@@ -1508,6 +1645,7 @@
    },
    "machine_max_speed_y": {
     "cfg": 600,
+    "dropped": false,
     "profile": [
      "600"
     ],
@@ -1517,6 +1655,7 @@
    },
    "machine_max_speed_z": {
     "cfg": 20,
+    "dropped": false,
     "profile": [
      "20",
      "20"
@@ -1530,6 +1669,7 @@
   "Qidi X-Plus 4 0.6 nozzle": {
    "machine_max_acceleration_extruding": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -1539,6 +1679,7 @@
    },
    "machine_max_acceleration_travel": {
     "cfg": 20000,
+    "dropped": true,
     "profile": null,
     "result": [
      "20000"
@@ -1546,6 +1687,7 @@
    },
    "machine_max_acceleration_x": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -1555,6 +1697,7 @@
    },
    "machine_max_acceleration_y": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -1564,6 +1707,7 @@
    },
    "machine_max_acceleration_z": {
     "cfg": 500,
+    "dropped": true,
     "profile": [
      "500"
     ],
@@ -1573,6 +1717,7 @@
    },
    "machine_max_jerk_x": {
     "cfg": 8,
+    "dropped": false,
     "profile": [
      "9",
      "9"
@@ -1584,6 +1729,7 @@
    },
    "machine_max_jerk_y": {
     "cfg": 8,
+    "dropped": true,
     "profile": [
      "9",
      "9"
@@ -1595,6 +1741,7 @@
    },
    "machine_max_speed_x": {
     "cfg": 600,
+    "dropped": false,
     "profile": [
      "600"
     ],
@@ -1604,6 +1751,7 @@
    },
    "machine_max_speed_y": {
     "cfg": 600,
+    "dropped": false,
     "profile": [
      "600"
     ],
@@ -1613,6 +1761,7 @@
    },
    "machine_max_speed_z": {
     "cfg": 20,
+    "dropped": false,
     "profile": [
      "20",
      "20"
@@ -1626,6 +1775,7 @@
   "Qidi X-Plus 4 0.8 nozzle": {
    "machine_max_acceleration_extruding": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -1635,6 +1785,7 @@
    },
    "machine_max_acceleration_travel": {
     "cfg": 20000,
+    "dropped": true,
     "profile": null,
     "result": [
      "20000"
@@ -1642,6 +1793,7 @@
    },
    "machine_max_acceleration_x": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -1651,6 +1803,7 @@
    },
    "machine_max_acceleration_y": {
     "cfg": 20000,
+    "dropped": false,
     "profile": [
      "20000"
     ],
@@ -1660,6 +1813,7 @@
    },
    "machine_max_acceleration_z": {
     "cfg": 500,
+    "dropped": true,
     "profile": [
      "500"
     ],
@@ -1669,6 +1823,7 @@
    },
    "machine_max_jerk_x": {
     "cfg": 8,
+    "dropped": false,
     "profile": [
      "9",
      "9"
@@ -1680,6 +1835,7 @@
    },
    "machine_max_jerk_y": {
     "cfg": 8,
+    "dropped": true,
     "profile": [
      "9",
      "9"
@@ -1691,6 +1847,7 @@
    },
    "machine_max_speed_x": {
     "cfg": 600,
+    "dropped": false,
     "profile": [
      "600"
     ],
@@ -1700,6 +1857,7 @@
    },
    "machine_max_speed_y": {
     "cfg": 600,
+    "dropped": false,
     "profile": [
      "600"
     ],
@@ -1709,6 +1867,7 @@
    },
    "machine_max_speed_z": {
     "cfg": 20,
+    "dropped": false,
     "profile": [
      "20",
      "20"
@@ -1718,6 +1877,1022 @@
      "20"
     ]
    }
+  },
+  "Qidi X-Plus 5 0.2 nozzle": {
+   "machine_max_acceleration_extruding": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_travel": {
+    "cfg": 20000,
+    "dropped": true,
+    "profile": [
+     "9000",
+     "9000"
+    ],
+    "result": [
+     "9000",
+     "9000"
+    ]
+   },
+   "machine_max_acceleration_x": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_y": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_z": {
+    "cfg": 500,
+    "dropped": true,
+    "profile": [
+     "500"
+    ],
+    "result": [
+     "500"
+    ]
+   },
+   "machine_max_jerk_x": {
+    "cfg": 9,
+    "dropped": false,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_jerk_y": {
+    "cfg": 9,
+    "dropped": true,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_speed_x": {
+    "cfg": 600,
+    "dropped": false,
+    "profile": [
+     "600",
+     "600"
+    ],
+    "result": [
+     "600",
+     "600"
+    ]
+   },
+   "machine_max_speed_y": {
+    "cfg": 600,
+    "dropped": false,
+    "profile": [
+     "600",
+     "600"
+    ],
+    "result": [
+     "600",
+     "600"
+    ]
+   },
+   "machine_max_speed_z": {
+    "cfg": 20,
+    "dropped": false,
+    "profile": [
+     "20",
+     "20"
+    ],
+    "result": [
+     "20",
+     "20"
+    ]
+   }
+  },
+  "Qidi X-Plus 5 0.4 nozzle": {
+   "machine_max_acceleration_extruding": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_travel": {
+    "cfg": 20000,
+    "dropped": true,
+    "profile": [
+     "9000",
+     "9000"
+    ],
+    "result": [
+     "9000",
+     "9000"
+    ]
+   },
+   "machine_max_acceleration_x": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_y": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_z": {
+    "cfg": 500,
+    "dropped": true,
+    "profile": [
+     "500"
+    ],
+    "result": [
+     "500"
+    ]
+   },
+   "machine_max_jerk_x": {
+    "cfg": 9,
+    "dropped": false,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_jerk_y": {
+    "cfg": 9,
+    "dropped": true,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_speed_x": {
+    "cfg": 600,
+    "dropped": false,
+    "profile": [
+     "600",
+     "600"
+    ],
+    "result": [
+     "600",
+     "600"
+    ]
+   },
+   "machine_max_speed_y": {
+    "cfg": 600,
+    "dropped": false,
+    "profile": [
+     "600",
+     "600"
+    ],
+    "result": [
+     "600",
+     "600"
+    ]
+   },
+   "machine_max_speed_z": {
+    "cfg": 20,
+    "dropped": false,
+    "profile": [
+     "20",
+     "20"
+    ],
+    "result": [
+     "20",
+     "20"
+    ]
+   }
+  },
+  "Qidi X-Plus 5 0.6 nozzle": {
+   "machine_max_acceleration_extruding": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_travel": {
+    "cfg": 20000,
+    "dropped": true,
+    "profile": [
+     "9000",
+     "9000"
+    ],
+    "result": [
+     "9000",
+     "9000"
+    ]
+   },
+   "machine_max_acceleration_x": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_y": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_z": {
+    "cfg": 500,
+    "dropped": true,
+    "profile": [
+     "500"
+    ],
+    "result": [
+     "500"
+    ]
+   },
+   "machine_max_jerk_x": {
+    "cfg": 9,
+    "dropped": false,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_jerk_y": {
+    "cfg": 9,
+    "dropped": true,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_speed_x": {
+    "cfg": 600,
+    "dropped": false,
+    "profile": [
+     "600",
+     "600"
+    ],
+    "result": [
+     "600",
+     "600"
+    ]
+   },
+   "machine_max_speed_y": {
+    "cfg": 600,
+    "dropped": false,
+    "profile": [
+     "600",
+     "600"
+    ],
+    "result": [
+     "600",
+     "600"
+    ]
+   },
+   "machine_max_speed_z": {
+    "cfg": 20,
+    "dropped": false,
+    "profile": [
+     "20",
+     "20"
+    ],
+    "result": [
+     "20",
+     "20"
+    ]
+   }
+  },
+  "Qidi X-Plus 5 0.8 nozzle": {
+   "machine_max_acceleration_extruding": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_travel": {
+    "cfg": 20000,
+    "dropped": true,
+    "profile": [
+     "9000",
+     "9000"
+    ],
+    "result": [
+     "9000",
+     "9000"
+    ]
+   },
+   "machine_max_acceleration_x": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_y": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_z": {
+    "cfg": 500,
+    "dropped": true,
+    "profile": [
+     "500"
+    ],
+    "result": [
+     "500"
+    ]
+   },
+   "machine_max_jerk_x": {
+    "cfg": 9,
+    "dropped": false,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_jerk_y": {
+    "cfg": 9,
+    "dropped": true,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_speed_x": {
+    "cfg": 600,
+    "dropped": false,
+    "profile": [
+     "600",
+     "600"
+    ],
+    "result": [
+     "600",
+     "600"
+    ]
+   },
+   "machine_max_speed_y": {
+    "cfg": 600,
+    "dropped": false,
+    "profile": [
+     "600",
+     "600"
+    ],
+    "result": [
+     "600",
+     "600"
+    ]
+   },
+   "machine_max_speed_z": {
+    "cfg": 20,
+    "dropped": false,
+    "profile": [
+     "20",
+     "20"
+    ],
+    "result": [
+     "20",
+     "20"
+    ]
+   }
+  },
+  "Qidi X-Smart 5 0.2 nozzle": {
+   "machine_max_acceleration_extruding": {
+    "cfg": 15000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "15000",
+     "15000"
+    ]
+   },
+   "machine_max_acceleration_travel": {
+    "cfg": 15000,
+    "dropped": true,
+    "profile": [
+     "9000",
+     "9000"
+    ],
+    "result": [
+     "9000",
+     "9000"
+    ]
+   },
+   "machine_max_acceleration_x": {
+    "cfg": 15000,
+    "dropped": false,
+    "profile": [
+     "15000",
+     "15000"
+    ],
+    "result": [
+     "15000",
+     "15000"
+    ]
+   },
+   "machine_max_acceleration_y": {
+    "cfg": 15000,
+    "dropped": false,
+    "profile": [
+     "15000",
+     "15000"
+    ],
+    "result": [
+     "15000",
+     "15000"
+    ]
+   },
+   "machine_max_acceleration_z": {
+    "cfg": 500,
+    "dropped": true,
+    "profile": [
+     "500"
+    ],
+    "result": [
+     "500"
+    ]
+   },
+   "machine_max_jerk_x": {
+    "cfg": 9,
+    "dropped": false,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_jerk_y": {
+    "cfg": 9,
+    "dropped": true,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_speed_x": {
+    "cfg": 400,
+    "dropped": false,
+    "profile": [
+     "400",
+     "400"
+    ],
+    "result": [
+     "400",
+     "400"
+    ]
+   },
+   "machine_max_speed_y": {
+    "cfg": 400,
+    "dropped": false,
+    "profile": [
+     "400",
+     "400"
+    ],
+    "result": [
+     "400",
+     "400"
+    ]
+   },
+   "machine_max_speed_z": {
+    "cfg": 20,
+    "dropped": false,
+    "profile": [
+     "20",
+     "20"
+    ],
+    "result": [
+     "20",
+     "20"
+    ]
+   }
+  },
+  "Qidi X-Smart 5 0.4 nozzle": {
+   "machine_max_acceleration_extruding": {
+    "cfg": 15000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "15000",
+     "15000"
+    ]
+   },
+   "machine_max_acceleration_travel": {
+    "cfg": 15000,
+    "dropped": true,
+    "profile": [
+     "9000",
+     "9000"
+    ],
+    "result": [
+     "9000",
+     "9000"
+    ]
+   },
+   "machine_max_acceleration_x": {
+    "cfg": 15000,
+    "dropped": false,
+    "profile": [
+     "15000",
+     "15000"
+    ],
+    "result": [
+     "15000",
+     "15000"
+    ]
+   },
+   "machine_max_acceleration_y": {
+    "cfg": 15000,
+    "dropped": false,
+    "profile": [
+     "15000",
+     "15000"
+    ],
+    "result": [
+     "15000",
+     "15000"
+    ]
+   },
+   "machine_max_acceleration_z": {
+    "cfg": 500,
+    "dropped": true,
+    "profile": [
+     "500"
+    ],
+    "result": [
+     "500"
+    ]
+   },
+   "machine_max_jerk_x": {
+    "cfg": 9,
+    "dropped": false,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_jerk_y": {
+    "cfg": 9,
+    "dropped": true,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_speed_x": {
+    "cfg": 400,
+    "dropped": false,
+    "profile": [
+     "400",
+     "400"
+    ],
+    "result": [
+     "400",
+     "400"
+    ]
+   },
+   "machine_max_speed_y": {
+    "cfg": 400,
+    "dropped": false,
+    "profile": [
+     "400",
+     "400"
+    ],
+    "result": [
+     "400",
+     "400"
+    ]
+   },
+   "machine_max_speed_z": {
+    "cfg": 20,
+    "dropped": false,
+    "profile": [
+     "20",
+     "20"
+    ],
+    "result": [
+     "20",
+     "20"
+    ]
+   }
+  },
+  "Qidi X-Smart 5 0.6 nozzle": {
+   "machine_max_acceleration_extruding": {
+    "cfg": 15000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "15000",
+     "15000"
+    ]
+   },
+   "machine_max_acceleration_travel": {
+    "cfg": 15000,
+    "dropped": true,
+    "profile": [
+     "9000",
+     "9000"
+    ],
+    "result": [
+     "9000",
+     "9000"
+    ]
+   },
+   "machine_max_acceleration_x": {
+    "cfg": 15000,
+    "dropped": false,
+    "profile": [
+     "15000",
+     "15000"
+    ],
+    "result": [
+     "15000",
+     "15000"
+    ]
+   },
+   "machine_max_acceleration_y": {
+    "cfg": 15000,
+    "dropped": false,
+    "profile": [
+     "15000",
+     "15000"
+    ],
+    "result": [
+     "15000",
+     "15000"
+    ]
+   },
+   "machine_max_acceleration_z": {
+    "cfg": 500,
+    "dropped": true,
+    "profile": [
+     "500"
+    ],
+    "result": [
+     "500"
+    ]
+   },
+   "machine_max_jerk_x": {
+    "cfg": 9,
+    "dropped": false,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_jerk_y": {
+    "cfg": 9,
+    "dropped": true,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_speed_x": {
+    "cfg": 400,
+    "dropped": false,
+    "profile": [
+     "400",
+     "400"
+    ],
+    "result": [
+     "400",
+     "400"
+    ]
+   },
+   "machine_max_speed_y": {
+    "cfg": 400,
+    "dropped": false,
+    "profile": [
+     "400",
+     "400"
+    ],
+    "result": [
+     "400",
+     "400"
+    ]
+   },
+   "machine_max_speed_z": {
+    "cfg": 20,
+    "dropped": false,
+    "profile": [
+     "20",
+     "20"
+    ],
+    "result": [
+     "20",
+     "20"
+    ]
+   }
+  },
+  "Qidi X-Smart 5 0.8 nozzle": {
+   "machine_max_acceleration_extruding": {
+    "cfg": 15000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "15000",
+     "15000"
+    ]
+   },
+   "machine_max_acceleration_travel": {
+    "cfg": 15000,
+    "dropped": true,
+    "profile": [
+     "9000",
+     "9000"
+    ],
+    "result": [
+     "9000",
+     "9000"
+    ]
+   },
+   "machine_max_acceleration_x": {
+    "cfg": 15000,
+    "dropped": false,
+    "profile": [
+     "15000",
+     "15000"
+    ],
+    "result": [
+     "15000",
+     "15000"
+    ]
+   },
+   "machine_max_acceleration_y": {
+    "cfg": 15000,
+    "dropped": false,
+    "profile": [
+     "15000",
+     "15000"
+    ],
+    "result": [
+     "15000",
+     "15000"
+    ]
+   },
+   "machine_max_acceleration_z": {
+    "cfg": 500,
+    "dropped": true,
+    "profile": [
+     "500"
+    ],
+    "result": [
+     "500"
+    ]
+   },
+   "machine_max_jerk_x": {
+    "cfg": 9,
+    "dropped": false,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_jerk_y": {
+    "cfg": 9,
+    "dropped": true,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_speed_x": {
+    "cfg": 400,
+    "dropped": false,
+    "profile": [
+     "400",
+     "400"
+    ],
+    "result": [
+     "400",
+     "400"
+    ]
+   },
+   "machine_max_speed_y": {
+    "cfg": 400,
+    "dropped": false,
+    "profile": [
+     "400",
+     "400"
+    ],
+    "result": [
+     "400",
+     "400"
+    ]
+   },
+   "machine_max_speed_z": {
+    "cfg": 20,
+    "dropped": false,
+    "profile": [
+     "20",
+     "20"
+    ],
+    "result": [
+     "20",
+     "20"
+    ]
+   }
+  }
+ },
+ "limits_from_slicer_profile": [
+  "qidi-xplus-5",
+  "qidi-xsmart-5"
+ ],
+ "limits_origin": {
+  "qidi-q1pro": {
+   "note": null,
+   "origin": "printer_cfg",
+   "url": "https://github.com/QIDITECH/QIDI_Q1_Pro/blob/61836007215a8b4f71418ac62059bc81c1f40b93/config/printer.cfg"
+  },
+  "qidi-q2": {
+   "note": null,
+   "origin": "printer_cfg",
+   "url": "https://github.com/QIDITECH/QIDI_Q2/blob/3f6bcc8bc295ecf067b45345c5bdb2139b287f17/config/printer.cfg"
+  },
+  "qidi-q2c": {
+   "note": null,
+   "origin": null,
+   "url": null
+  },
+  "qidi-xmax-3": {
+   "note": null,
+   "origin": null,
+   "url": null
+  },
+  "qidi-xmax-4": {
+   "note": null,
+   "origin": "printer_cfg",
+   "url": "https://github.com/QIDITECH/QIDI_MAX4/blob/47fc14cefe064dbd30b90582429fe650883ae900/config/printer.cfg"
+  },
+  "qidi-xplus-3": {
+   "note": null,
+   "origin": null,
+   "url": null
+  },
+  "qidi-xplus-4": {
+   "note": null,
+   "origin": "printer_cfg",
+   "url": "https://github.com/QIDITECH/QIDI_PLUS4/blob/ec595fc903540564be757bcafa745cd5c4a52cd0/config/printer.cfg"
+  },
+  "qidi-xplus-5": {
+   "note": "QIDI Studio: max_velocity = machine_max_speed_x/y, max_accel = machine_max_acceleration_x/y, max_z_velocity = machine_max_speed_z, square_corner_velocity = machine_max_jerk_x/y из этого файла; max_z_accel = machine_max_acceleration_z из https://github.com/QIDITECH/QIDIStudio/blob/21d47457919212b8af3f97705716c261b97be559/resources/profiles/X%205%20Series/machine/fdm_machine_x_common.json",
+   "origin": "slicer_profile",
+   "url": "https://github.com/QIDITECH/QIDIStudio/blob/21d47457919212b8af3f97705716c261b97be559/resources/profiles/X%205%20Series/machine/Qidi%20X-Plus%205%200.4%20nozzle.json"
+  },
+  "qidi-xsmart-3": {
+   "note": null,
+   "origin": null,
+   "url": null
+  },
+  "qidi-xsmart-5": {
+   "note": "QIDI Studio: max_velocity = machine_max_speed_x/y, max_accel = machine_max_acceleration_x/y, max_z_velocity = machine_max_speed_z, square_corner_velocity = machine_max_jerk_x/y из этого файла; max_z_accel = machine_max_acceleration_z из https://github.com/QIDITECH/QIDIStudio/blob/21d47457919212b8af3f97705716c261b97be559/resources/profiles/X%205%20Series/machine/fdm_machine_x_common.json",
+   "origin": "slicer_profile",
+   "url": "https://github.com/QIDITECH/QIDIStudio/blob/21d47457919212b8af3f97705716c261b97be559/resources/profiles/X%205%20Series/machine/Qidi%20X-Smart%205%200.4%20nozzle.json"
   }
  },
  "limits_unverified": [
@@ -1769,25 +2944,37 @@
    "machine": 4,
    "process": 22
   },
+  "qidi-xplus-5": {
+   "extruder": 4,
+   "filament": 191,
+   "machine": 4,
+   "process": 16
+  },
   "qidi-xsmart-3": {
    "extruder": 4,
    "filament": 153,
    "machine": 4,
    "process": 22
+  },
+  "qidi-xsmart-5": {
+   "extruder": 4,
+   "filament": 191,
+   "machine": 4,
+   "process": 17
   }
  },
  "rejected": {
   "extruder": {
    "extruder_offset": {
-    "number '0x0'": 31
+    "number '0x0'": 39
    }
   },
   "filament": {
    "filament_retraction_length": {
-    "nil": 1066
+    "nil": 1436
    },
    "filament_retraction_speed": {
-    "nil": 1105
+    "nil": 1487
    },
    "nozzle_temperature_initial_layer": {
     "дубль first_layer_temperature": 1
@@ -1829,7 +3016,15 @@
    "Qidi X-Plus 4 0.2 nozzle",
    "Qidi X-Plus 4 0.4 nozzle",
    "Qidi X-Plus 4 0.6 nozzle",
-   "Qidi X-Plus 4 0.8 nozzle"
+   "Qidi X-Plus 4 0.8 nozzle",
+   "Qidi X-Plus 5 0.2 nozzle",
+   "Qidi X-Plus 5 0.4 nozzle",
+   "Qidi X-Plus 5 0.6 nozzle",
+   "Qidi X-Plus 5 0.8 nozzle",
+   "Qidi X-Smart 5 0.2 nozzle",
+   "Qidi X-Smart 5 0.4 nozzle",
+   "Qidi X-Smart 5 0.6 nozzle",
+   "Qidi X-Smart 5 0.8 nozzle"
   ],
   "limits": [
    "Qidi Q1 Pro 0.2 nozzle",
@@ -1846,7 +3041,11 @@
    "Qidi X-Plus 4 0.2 nozzle",
    "Qidi X-Plus 4 0.4 nozzle",
    "Qidi X-Plus 4 0.6 nozzle",
-   "Qidi X-Plus 4 0.8 nozzle"
+   "Qidi X-Plus 4 0.8 nozzle",
+   "Qidi X-Smart 5 0.2 nozzle",
+   "Qidi X-Smart 5 0.4 nozzle",
+   "Qidi X-Smart 5 0.6 nozzle",
+   "Qidi X-Smart 5 0.8 nozzle"
   ],
   "no_chamber_heater": [
    "Qidi Q2C 0.2 nozzle",
@@ -1863,6 +3062,17 @@
    "Qidi Q2C 0.4 nozzle",
    "Qidi Q2C 0.6 nozzle",
    "Qidi Q2C 0.8 nozzle"
+  ],
+  "wrap_change_filament": [
+   "Qidi X-Smart 5 0.2 nozzle",
+   "Qidi X-Smart 5 0.4 nozzle",
+   "Qidi X-Smart 5 0.6 nozzle",
+   "Qidi X-Smart 5 0.8 nozzle"
+  ],
+  "xmax4_retraction_speed": [
+   "Qidi X-Max 4 0.2 nozzle",
+   "Qidi X-Max 4 0.6 nozzle",
+   "Qidi X-Max 4 0.8 nozzle"
   ]
  },
  "skipped_assets": [
@@ -1903,7 +3113,17 @@
   },
   {
    "file": "qidi_xseries_gen3_hotend.stl",
+   "model": "qidi-xplus-5",
+   "reason": "hotend model"
+  },
+  {
+   "file": "qidi_xseries_gen3_hotend.stl",
    "model": "qidi-xsmart-3",
+   "reason": "hotend model"
+  },
+  {
+   "file": "qidi_xseries_gen3_hotend.stl",
+   "model": "qidi-xsmart-5",
    "reason": "hotend model"
   }
  ],

@@ -75,6 +75,14 @@ class SettingDef:
     libslic3r_key: str | None = None
 
 
+def carried_definition(key: str, scopes: Sequence[str]) -> SettingDef | None:
+    carried = CARRY_AHEAD.get(key)
+    if carried is None or carried[0] not in scopes:
+        return None
+    scope, kind = carried
+    return SettingDef(key, scope, kind, None, None, (), {})
+
+
 @dataclass(frozen=True)
 class Converted:
     values: dict[str, dict[str, Any]]
@@ -116,7 +124,7 @@ class KeyMap:
         self._names = names
 
     @classmethod
-    def load(cls, schema_path: Path, keys_path: Path) -> "KeyMap":
+    def load(cls, schema_path: Path, keys_path: Path, *, require_alias_targets: bool = True) -> "KeyMap":
         schema, schema_hash = _read_json(Path(schema_path))
         keys, keys_hash = _read_json(Path(keys_path))
         daemon = keys.get("daemon_renames", {})
@@ -144,6 +152,10 @@ class KeyMap:
         names = {scope: cls._resolve(scope, by_name) for scope, by_name in claims.items()}
         for (scope, orca_key), schema_key in ORCA_ALIASES.items():
             if schema_key not in defs.get(scope, {}):
+                # Сторож должен назвать удалённый ключ «сломан», даже если генератор
+                # больше не может собрать каталог с этой схемой. Генерация остаётся строгой.
+                if not require_alias_targets:
+                    continue
                 raise GeneratorError(f"псевдоним {orca_key}: в схеме нет {scope}.{schema_key}")
             names[scope][orca_key] = defs[scope][schema_key]
         return cls(version, schema_hash, keys_hash, pin, defs, names)
@@ -163,8 +175,12 @@ class KeyMap:
     def target(self, scope: str, orca_key: str) -> SettingDef | None:
         return self._names.get(scope, {}).get(orca_key)
 
+    def definition(self, scope: str, key: str) -> SettingDef | None:
+        """Определение ключа готового пресета по его имени в схеме."""
+        return self._defs.get(scope, {}).get(key)
+
     def has(self, scope: str, key: str) -> bool:
-        return key in self._defs.get(scope, {})
+        return self.definition(scope, key) is not None
 
     def agent_to_engine(self) -> dict[str, Any]:
         """Перевод агент -> движок: ключи с псевдонимом и/или картой значений, по `(область, ключ)`."""
@@ -331,11 +347,10 @@ def convert(orca_values: Mapping[str, Any], scopes: Sequence[str], keymap: KeyMa
         raw = orca_values[orca_key]
         hit = next((sd for sd in (keymap.target(s, orca_key) for s in scopes) if sd), None)
         if hit is None:
-            scope, kind = CARRY_AHEAD.get(orca_key, (None, None))
-            if scope in values:
-                carry = SettingDef(orca_key, scope, kind, None, None, (), {})
+            carry = carried_definition(orca_key, scopes)
+            if carry is not None:
                 try:
-                    values[scope][orca_key] = coerce(raw, carry)
+                    values[carry.scope][orca_key] = coerce(raw, carry)
                     carried.append(orca_key)
                 except ValueError as exc:
                     rejected.append((orca_key, str(exc)))

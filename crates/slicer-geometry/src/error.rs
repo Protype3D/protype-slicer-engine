@@ -33,8 +33,8 @@ pub enum GeometryError {
         needed: u32,
     },
     #[error(
-        "this extrude has {vertices} vertices (outline points × (divisions + 1)) and takes at \
-         most {max}: fewer outline points or fewer divisions"
+        "the tree has {vertices} extrude vertices and takes at \
+         most {max}: use fewer outline points, divisions or copies"
     )]
     ExtrudeTooDense { vertices: usize, max: usize },
     #[error("a pattern makes {min} to {max} copies, got {value}")]
