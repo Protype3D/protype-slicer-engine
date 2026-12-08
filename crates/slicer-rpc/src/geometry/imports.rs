@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::json;
 use sha2::{Digest, Sha256};
-use slicer_geometry::import::{ImportRef, ImportedSolid, Imports};
+use slicer_geometry::import::{ImportError, ImportRef, ImportedSolid, Imports};
 use slicer_geometry::{
     CsgNode, GeometryError, TriangleMesh, MAX_IMPORT_FILE_BYTES, MAX_IMPORT_TRIANGLES,
 };
@@ -30,6 +30,9 @@ pub(super) struct ResolvedImports {
     /// SHA-256 of what each name read, by name. A tree's text says which file
     /// it imports and not what that file held, and a part's key has to know.
     contents: BTreeMap<String, String>,
+    /// Open edges whose T-junctions were joined, over every mesh read: what
+    /// the reply says was repaired.
+    pub t_junction_edges: usize,
 }
 
 impl ResolvedImports {
@@ -66,6 +69,7 @@ pub(super) fn resolve(
     let mut solids = Imports::new();
     let mut contents = BTreeMap::new();
     let mut triangles = 0;
+    let mut t_junction_edges = 0;
     for reference in tree.imports() {
         let refused = |why: String| RpcError::Project(format!("cannot import {reference}: {why}"));
         let read = match &reference {
@@ -81,11 +85,37 @@ pub(super) fn resolve(
             };
             return Err(RpcError::Project(too_large.to_string()));
         }
-        let solid = ImportedSolid::from_mesh(&read.mesh).map_err(|e| refused(e.to_string()))?;
+        let solid = ImportedSolid::from_mesh(&read.mesh).map_err(|e| match e {
+            ImportError::NotClosed { ref defects, .. } => RpcError::ImportRefused {
+                message: format!("cannot import {reference}: {e}"),
+                data: not_closed_data(&reference, defects),
+            },
+            e => refused(e.to_string()),
+        })?;
+        t_junction_edges += solid.t_junction_edges();
         contents.insert(reference.to_string(), read.sha256);
         solids.insert(reference, solid);
     }
-    Ok(ResolvedImports { solids, contents })
+    Ok(ResolvedImports {
+        solids,
+        contents,
+        t_junction_edges,
+    })
+}
+
+/// The `data` of a refusal of a mesh that is not closed: `reason`, the name
+/// the `import` gave, and what is open by kind ([`slicer_geometry::open_mesh::OpenMesh`]).
+fn not_closed_data(
+    reference: &ImportRef,
+    defects: &slicer_geometry::open_mesh::OpenMesh,
+) -> serde_json::Value {
+    let mut data = json!({ "reason": "not_closed", "source": reference.to_string() });
+    if let (Some(data), Ok(serde_json::Value::Object(counts))) =
+        (data.as_object_mut(), serde_json::to_value(defects))
+    {
+        data.extend(counts);
+    }
+    data
 }
 
 fn read_file(raw: &str, cache_root: &Path) -> Result<ReadMesh, String> {

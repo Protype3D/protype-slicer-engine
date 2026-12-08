@@ -10,7 +10,10 @@
 //! on an open surface gives back something that looks like a part, and nothing
 //! downstream can tell it from one. Pieces of a solid that touch along an edge
 //! are a solid, though, only one the kernel cannot take as written, so that
-//! edge is split here: see [`crate::shared_edge`].
+//! edge is split here: see [`crate::shared_edge`]. So is a face whose corner
+//! stands inside the edge of the next, a T-junction: the surface is closed, only
+//! not by its edges, and it is cut again between the corners it has: see
+//! [`crate::open_mesh`].
 
 use std::collections::HashMap;
 
@@ -18,6 +21,8 @@ use manifold_rust::manifold::Manifold;
 use manifold_rust::types::{Error as KernelError, MeshGL64};
 
 use crate::mesh::{count_unpaired, TriangleMesh};
+pub use crate::open_mesh::OpenMesh;
+use crate::open_mesh::{join_t_junctions, survey};
 use crate::shared_edge::{balanced, split_shared_edges};
 use crate::tree::MAX_DIMENSION_MM;
 
@@ -62,12 +67,14 @@ pub enum ImportError {
          {MAX_DIMENSION_MM} mm of the origin"
     )]
     BadCoordinate { value: f64 },
+    /// `open` is the count of directed edges without a partner, as
+    /// [`TriangleMesh::unpaired_edges`] gives it; `defects` says what they are.
     #[error(
-        "the mesh is not closed: {open} edges have no single partner, from a hole or from faces \
-         on one edge that do not pair up round it, so it has no inside for a boolean to work on. \
-         Repair the mesh and import it again"
+        "the mesh is not closed{}: {defects}, so it has no inside for a boolean to work on. \
+         Repair the mesh to use it in a tree",
+        if defects.joined_t_junction_edges > 0 { " after joining its T-junctions" } else { "" }
     )]
-    NotClosed { open: usize },
+    NotClosed { open: usize, defects: Box<OpenMesh> },
     #[error(
         "the mesh is inside out: its surface encloses {volume} mm³, so what it calls its inside \
          is the rest of the world. Flip its normals and import it again"
@@ -82,6 +89,7 @@ pub enum ImportError {
 /// A closed, outward-facing solid, ready for the booleans.
 pub struct ImportedSolid {
     solid: Manifold,
+    t_junction_edges: usize,
 }
 
 impl ImportedSolid {
@@ -110,18 +118,31 @@ impl ImportedSolid {
 
         let (vertices, triangles) = mesh.indexed();
         let open = count_unpaired(triangles.iter().copied());
+        let mut t_junction_edges = 0;
         let (vertices, triangles) = if open == 0 {
             (vertices, triangles)
         } else if let Some(split) = split_shared_edges(&vertices, &triangles) {
             split
-        } else if balanced(&triangles) && mesh.volume_mm3() < 0.0 {
-            // Wound inside out as a whole: round a shared edge the faces then
-            // pair across the empty wedges, and nothing splits.
-            return Err(ImportError::InsideOut {
-                volume: mesh.volume_mm3(),
-            });
+        } else if let Some(joined) = join_t_junctions(&vertices, &triangles) {
+            // Splitting edges adds triangles, and the limit is on what the
+            // kernel takes.
+            if joined.triangles.len() > MAX_IMPORT_TRIANGLES {
+                return Err(ImportError::TooManyTriangles {
+                    count: joined.triangles.len(),
+                    max: MAX_IMPORT_TRIANGLES,
+                });
+            }
+            t_junction_edges = joined.edges;
+            let still_open = count_unpaired(joined.triangles.iter().copied());
+            if still_open == 0 {
+                (vertices, joined.triangles)
+            } else if let Some(split) = split_shared_edges(&vertices, &joined.triangles) {
+                split
+            } else {
+                return Err(refusal(mesh, &vertices, &joined.triangles, joined.edges));
+            }
         } else {
-            return Err(ImportError::NotClosed { open });
+            return Err(refusal(mesh, &vertices, &triangles, 0));
         };
         // Only now does this number mean anything: the divergence theorem is
         // for closed surfaces.
@@ -140,7 +161,10 @@ impl ImportedSolid {
             ..Default::default()
         });
         match solid.status() {
-            KernelError::NoError => Ok(Self { solid }),
+            KernelError::NoError => Ok(Self {
+                solid,
+                t_junction_edges,
+            }),
             status => Err(ImportError::Kernel(status)),
         }
     }
@@ -149,7 +173,36 @@ impl ImportedSolid {
         self.solid.num_tri()
     }
 
+    /// Open edges this solid's mesh had a T-junction joined on: zero for a
+    /// mesh that was closed as written.
+    pub fn t_junction_edges(&self) -> usize {
+        self.t_junction_edges
+    }
+
     pub(crate) fn solid(&self) -> &Manifold {
         &self.solid
+    }
+}
+
+/// Why a mesh that is not closed is refused: inside out when it is closed in
+/// the balance of its windings and encloses less than nothing, else not closed,
+/// counted by kind.
+fn refusal(
+    mesh: &TriangleMesh,
+    vertices: &[[f64; 3]],
+    triangles: &[[usize; 3]],
+    joined: usize,
+) -> ImportError {
+    // Wound inside out as a whole: round a shared edge the faces then pair
+    // across the empty wedges, and nothing splits.
+    if balanced(triangles) && mesh.volume_mm3() < 0.0 {
+        return ImportError::InsideOut {
+            volume: mesh.volume_mm3(),
+        };
+    }
+    let defects = survey(vertices, triangles, joined);
+    ImportError::NotClosed {
+        open: defects.open_edges,
+        defects: Box::new(defects),
     }
 }

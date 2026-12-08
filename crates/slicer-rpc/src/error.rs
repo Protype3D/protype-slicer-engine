@@ -16,6 +16,12 @@ pub enum RpcError {
     Internal(String),
     #[error("project: {0}")]
     Project(String),
+    /// An `import` of `geometry.build` read a mesh that is not a solid. The
+    /// code and the text are those of [`RpcError::Project`], so a client that
+    /// knows nothing of it reads it as before; `data` says why by kind, so one
+    /// that does need not parse the text.
+    #[error("project: {message}")]
+    ImportRefused { message: String, data: Value },
     /// `project.open`/`project.save` found the file locked by another host.
     /// Its own code and `data` let a client ask "open anyway?" and name the
     /// holder, instead of pattern-matching the text of `Project`.
@@ -54,7 +60,7 @@ impl RpcError {
             RpcError::InvalidToken => -32001,
             RpcError::VersionMismatch { .. } => -32002,
             RpcError::Internal(_) => -32603,
-            RpcError::Project(_) => -33000,
+            RpcError::Project(_) | RpcError::ImportRefused { .. } => -33000,
             RpcError::ProjectLocked { .. } => -33001,
             RpcError::HistoryUnknownNode { .. } => -33002,
             RpcError::HistoryFilesMissing { .. } => -33003,
@@ -94,7 +100,7 @@ impl RpcError {
                 "hostname": hostname,
                 "started_at_unix_ms": started_at_unix_ms,
             })),
-            Self::ExportStep { data, .. } => Some(data.clone()),
+            Self::ExportStep { data, .. } | Self::ImportRefused { data, .. } => Some(data.clone()),
             Self::HistoryFilesMissing { paths } => Some(json!({"paths":paths})),
             _ => None,
         }

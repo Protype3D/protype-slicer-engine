@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from types import ModuleType
 from typing import Any
 
-from .assets import BedAsset, bed_assets, bed_values
+from .assets import OVERLAY_FIT_KEYS, BedAsset, bed_assets, bed_values
 from .engine_compat import apply_template_constants
 from .errors import GeneratorError
 from .hand_kit import HandKit, HandPreset
@@ -323,7 +323,10 @@ def _hand_machine_doc(ctx: _Build, kit: HandKit, orca: FlatPreset, assets: Seque
             raise GeneratorError(f"ручной комплект {kit.model_key}: у машины Orca {orca.name!r} нет {missing}")
         extra.update({k: converted.values["Machine"][k] for k in add.from_orca})
     if add.bed_assets:
-        extra.update(_derived(ctx, "Machine", bed_values(assets, hand.values["printable_area"])))
+        # Подгонку разметки под стол (#6333) комплект берёт, только если назвал её ключи: опубликованный
+        # комплект о ней не знает, а версию машины поднимает только сам комплект.
+        bed = _derived(ctx, "Machine", bed_values(assets, hand.values["printable_area"]))
+        extra.update({k: v for k, v in bed.items() if k not in OVERLAY_FIT_KEYS or k in add.keys})
     if add.drop_start_lines:
         extra["machine_start_gcode"] = _drop_start_lines(kit, hand.values.get("machine_start_gcode"),
                                                          add.drop_start_lines)

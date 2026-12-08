@@ -141,6 +141,6 @@
    "scope": "Process"
   }
  ],
- "schema_sha256": "394c571a57b827499a04a26e1f53768b770a3376d976eaddb7f30ea5379a931d",
+ "schema_sha256": "9263e948c8eabaa2664ac3f4943fb8b00b63e485bd7fac7fc099debb6b533d82",
  "source": "Slicer apps/agent/src/profile/dto.rs: apply_libslic3r_aliases + apply_libslic3r_enum_values"
 }

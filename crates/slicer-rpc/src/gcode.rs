@@ -192,6 +192,42 @@ fn write_beside(
     Ok(destination.to_string_lossy().into_owned())
 }
 
+/// What [`number_layers_in_file`] did to a finished slice.
+#[derive(Debug, Clone, PartialEq)]
+pub enum LayerNumbersReport {
+    Numbered {
+        layers: usize,
+        inserted: usize,
+        already_present: usize,
+        total_inserted: bool,
+    },
+    /// The file has no `;LAYER_CHANGE`, which a successful libslic3r slice
+    /// always has: it is the stub bridge's drawing, not a print. Left as it was.
+    NoLayers,
+}
+
+/// Number the layers of a finished slice in place for the machine —
+/// `TOTAL_LAYER` once, `CURRENT_LAYER` on every layer — through a temporary
+/// and a rename. `Err` means the file must not be printed as numbered: it
+/// could not be read or written, or the count contradicts the slicer's own.
+pub fn number_layers_in_file(path: &str) -> Result<LayerNumbersReport, RpcError> {
+    let source = read(path)?;
+    let numbered = match layers::number_layers(&source) {
+        Ok(numbered) => numbered,
+        Err(slicer_gcode::GcodeError::NoLayerMarkers) => return Ok(LayerNumbersReport::NoLayers),
+        Err(e) => return Err(project(e)),
+    };
+    if numbered.gcode != source {
+        write_beside(path, Some(path), "layers", &numbered.gcode)?;
+    }
+    Ok(LayerNumbersReport::Numbered {
+        layers: numbered.layers,
+        inserted: numbered.inserted,
+        already_present: numbered.already_present,
+        total_inserted: numbered.total_inserted,
+    })
+}
+
 /// What [`apply_fan_lead_to_file`] did to the file.
 #[derive(Debug, Clone, PartialEq)]
 pub enum FanLeadReport {

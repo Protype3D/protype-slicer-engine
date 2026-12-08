@@ -8,6 +8,12 @@ pub enum GcodeError {
     )]
     NoLayerMarkers,
 
+    #[error(
+        "the layer count disagrees with the slicer's own `M73 L` progress marker, so the \
+         machine would be told a wrong layer:\n{report}"
+    )]
+    LayerCountDisagrees { report: String },
+
     #[error("asked to resume at layer {requested}, but the file has {found}")]
     LayerOutOfRange { requested: usize, found: usize },
 

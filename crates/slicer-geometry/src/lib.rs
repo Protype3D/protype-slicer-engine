@@ -11,6 +11,7 @@ pub mod eval;
 pub mod import;
 pub mod measure;
 pub mod mesh;
+pub mod open_mesh;
 pub mod outline;
 pub mod pattern;
 pub mod planar;

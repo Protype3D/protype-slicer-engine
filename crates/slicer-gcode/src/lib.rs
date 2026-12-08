@@ -32,6 +32,6 @@ pub mod slot;
 pub use error::GcodeError;
 pub use extrusion::{ExtrusionMode, ExtrusionState};
 pub use fan_lead::{apply_fan_lead, FanLeadOutcome, FanLeadParams, FanLeadPlan};
-pub use layers::{annotate_layers, LayerAnnotation};
+pub use layers::{annotate_layers, number_layers, LayerAnnotation, LayerNumbering};
 pub use resume::{plan_resume, ResumePlan, ResumeRequest, ZReference};
 pub use slot::{select_tool, SlotRewrite};

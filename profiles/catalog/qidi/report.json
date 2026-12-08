@@ -224,9 +224,9 @@
   }
  },
  "inputs": {
-  "libslic3r_keys_sha256": "089168214d69e0b503fd297f7f5b2181736b8575b29b713b6ecc33ea402d9c07",
-  "libslic3r_pin": "39a9077b41ced66aa90c17ef99ecf7c42517906e",
-  "schema_sha256": "394c571a57b827499a04a26e1f53768b770a3376d976eaddb7f30ea5379a931d",
+  "libslic3r_keys_sha256": "7520bd0d6660733e15d3dd28c76c5b7c8a6e0a8ba8b99d6056d2c9e5a99228a2",
+  "libslic3r_pin": "59d84d8784831f8d2542165a89c69272d8d781f7",
+  "schema_sha256": "9263e948c8eabaa2664ac3f4943fb8b00b63e485bd7fac7fc099debb6b533d82",
   "schema_version": 2
  },
  "limits": {

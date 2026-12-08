@@ -286,9 +286,9 @@
     }
   ],
   "additions": {
-    "_comment": "Не из presets.json. Решение Влада 08.11.2026 («Add thumbnails, push»): ручной машине c425afad добавлено только то, что не двигает голову. thumbnails — значение машины Orca, которую она замещает; файлы стола модели и шесть ключей их показа (агент показывает файлы только по bed_visual_*_asset, смещения модели 195/195/0, как у остальных X-Max 4). Все семь ключей — только отображение и шапка G-code: bed_visual_* в схеме agent_only, демон отбрасывает их до libslic3r. version 2 → 3, чтобы посеянные копии обновились. Печатные значения, стартовый блок, смена прутка, bed_exclude_area и support_chamber_temp_control остаются ручными. Решение Влада 11.11.2026 по сверке с Corpo4 (Штаб 1977, вопрос 3): «Оставить ручную машину, убрать из неё только INIT_MAPPING_VALUE». drop_start_lines убирает эту строку из machine_start_gcode, остальной старт дословно ручной: каталог выходит только вместе с С10, а там строка затёрла бы привязку слотов value_t<n>, которую агент пишет через SAVE_VARIABLE. version 3 → 4.",
+    "_comment": "Не из presets.json. Решение Влада 08.11.2026 («Add thumbnails, push»): ручной машине c425afad добавлено только то, что не двигает голову. thumbnails — значение машины Orca, которую она замещает; файлы стола модели и шесть ключей их показа (агент показывает файлы только по bed_visual_*_asset, смещения модели 195/195/0, как у остальных X-Max 4). Все семь ключей — только отображение и шапка G-code: bed_visual_* в схеме agent_only, демон отбрасывает их до libslic3r. version 2 → 3, чтобы посеянные копии обновились. Печатные значения, стартовый блок, смена прутка, bed_exclude_area и support_chamber_temp_control остаются ручными. Решение Влада 11.11.2026 по сверке с Corpo4 (Штаб 1977, вопрос 3): «Оставить ручную машину, убрать из неё только INIT_MAPPING_VALUE». drop_start_lines убирает эту строку из machine_start_gcode, остальной старт дословно ручной: каталог выходит только вместе с С10, а там строка затёрла бы привязку слотов value_t<n>, которую агент пишет через SAVE_VARIABLE. version 3 → 4. Штаб 6333: разметка стола X-Max 4 размечена в 0,1 мм (viewBox 3900 без width и height), и без масштаба окно рисовало её 3900×3900 мм. bed_visual_overlay_scale_x/y = 0.1 генератор считает сам, как в Orca: разметка ложится на габарит printable_area. Тоже только отображение. version 4 → 5: комплект Slicer уже несёт эту машину версии 4.",
     "machine": {
-      "version": 4,
+      "version": 5,
       "from_orca": [
         "thumbnails"
       ],
@@ -303,6 +303,8 @@
         "bed_visual_model_offset_z",
         "bed_visual_overlay_asset",
         "bed_visual_overlay_enabled",
+        "bed_visual_overlay_scale_x",
+        "bed_visual_overlay_scale_y",
         "machine_start_gcode",
         "thumbnails"
       ]

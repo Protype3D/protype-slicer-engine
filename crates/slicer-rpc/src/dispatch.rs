@@ -646,7 +646,7 @@ fn cannot_cut(obj: &ObjectRecord, e: RpcError) -> String {
 /// of the same kind, which adds the prefix again.
 fn inner_text(e: RpcError) -> String {
     match e {
-        RpcError::Project(text) => text,
+        RpcError::Project(text) | RpcError::ImportRefused { message: text, .. } => text,
         other => other.to_string(),
     }
 }
@@ -4171,6 +4171,11 @@ async fn fake_slice(task: SliceTask) {
     // the parse itself. See `STEP_FFI_LOCK`'s doc comment.
     let path_for_fan_lead = path_str.clone();
     let result = tokio::task::spawn_blocking(move || {
+        // The bridge starts from the bundled Marlin preset and applies overrides in order.
+        let is_klipper = config_overrides
+            .iter()
+            .rfind(|setting| setting.key == "gcode_flavor")
+            .is_some_and(|setting| setting.value == "klipper");
         let result = slicer_ffi::run_slice(slicer_ffi::SliceParams {
             output_path: &path_for_ffi,
             layer_height: project_layer_height,
@@ -4195,19 +4200,30 @@ async fn fake_slice(task: SliceTask) {
         });
         // Still on the blocking thread and before `SliceCompleted`: the window
         // must never read a file the pass is about to rewrite.
-        if result.success && !result.canceled {
+        let layer_numbers = if result.success && !result.canceled {
             lead_painted_fan_zones(&path_for_fan_lead, fan_lead);
-        }
-        result
+            is_klipper.then(|| number_layers_for_machine(&path_for_fan_lead))
+        } else {
+            None
+        };
+        (result, layer_numbers)
     })
     .await;
 
     tokio::time::sleep(Duration::from_millis(200)).await;
     let event = match result {
-        Ok(r) if r.canceled => ProjectEvent::SliceCanceled {
+        Ok((r, _)) if r.canceled => ProjectEvent::SliceCanceled {
             job_id: job_id.clone(),
         },
-        Ok(r) if r.success => {
+        Ok((r, layer_numbers)) if r.success => {
+            // Klipper reads these numbers even for slices without a print run.
+            if let Some(Err(error)) = layer_numbers {
+                state.apply(ProjectEvent::SliceFailed {
+                    job_id: job_id.clone(),
+                    error: format!("Could not number the layers for the printer: {error}"),
+                });
+                return;
+            }
             if let Some(ref run_id) = run_id {
                 if let Err(error) = crate::serial::stamp_gcode(&path_str, run_id) {
                     state.apply(ProjectEvent::SliceFailed {
@@ -4253,7 +4269,7 @@ async fn fake_slice(task: SliceTask) {
                 warnings,
             }
         }
-        Ok(r) => ProjectEvent::SliceFailed {
+        Ok((r, _)) => ProjectEvent::SliceFailed {
             job_id: job_id.clone(),
             error: format!("ffi run_slice failed: {}", r.error_message),
         },
@@ -4274,6 +4290,37 @@ async fn fake_slice(task: SliceTask) {
         }
     };
     state.apply(event);
+}
+
+/// Layer numbers for the machine over a finished slice: `TOTAL_LAYER` once and
+/// `CURRENT_LAYER` on every layer. Without them a preset that sets neither
+/// (CD400) leaves Klipper's `print_stats.info` empty for the whole print.
+/// Unlike the fan lead this one fails the slice: a print that silently lost
+/// its layer numbers is how they went missing in the first place.
+fn number_layers_for_machine(gcode_path: &str) -> Result<(), crate::error::RpcError> {
+    use crate::gcode::LayerNumbersReport;
+    match crate::gcode::number_layers_in_file(gcode_path)? {
+        LayerNumbersReport::Numbered {
+            layers,
+            inserted,
+            already_present,
+            total_inserted,
+        } => tracing::info!(
+            gcode_path,
+            layers,
+            inserted,
+            already_present,
+            total_inserted,
+            "layer numbers for the machine"
+        ),
+        LayerNumbersReport::NoLayers => {
+            tracing::warn!(
+                gcode_path,
+                "no ;LAYER_CHANGE in the slice, layers left unnumbered"
+            )
+        }
+    }
+    Ok(())
 }
 
 /// The paint fan lead pass over a finished slice. It never fails the slice:

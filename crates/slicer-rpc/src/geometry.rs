@@ -163,12 +163,13 @@ pub fn handle_build(
         slicer_geometry::kernel_need(&p.tree).map_err(|e| RpcError::Project(e.to_string()))?;
         let resolved = imports::resolve(&p.tree, objects, &cache_root)?;
         let source_hash = resolved.key_of(&written);
+        let joined = resolved.t_junction_edges;
         let (built, path) =
             build_with_best_kernel(&p.tree, resolved.solids, &cache_root, &source_hash)?;
-        Ok((built, path, source_hash))
+        Ok((built, path, source_hash, joined))
     })();
 
-    let (built, source_path, source_hash) = outcome.inspect_err(|why| {
+    let (built, source_path, source_hash, t_junction_edges) = outcome.inspect_err(|why| {
         keep_the_failed_recipe(&cache_root, &written.hash, &written.canonical, why)
     })?;
     let part = built.part();
@@ -200,7 +201,7 @@ pub fn handle_build(
         }
     });
 
-    Ok(json!({
+    let mut reply = json!({
         "object_id": object_id,
         "name": p.name,
         "triangle_count": part.triangle_count,
@@ -215,7 +216,13 @@ pub fn handle_build(
         "volume_mm3": part.volume_mm3,
         "kernel": built.kernel(),
         "has_faces": built.has_faces(),
-    }))
+    });
+    // Only when something was: a mesh closed as written was not repaired, and
+    // a reply without the field reads as before.
+    if t_junction_edges > 0 {
+        reply["repaired"] = json!({ "t_junction_edges": t_junction_edges });
+    }
+    Ok(reply)
 }
 
 /// A CSG tree as the cache addresses it: the text it is hashed from, and the
