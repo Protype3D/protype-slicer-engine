@@ -59,12 +59,30 @@ pub fn annotate_layers(gcode: &str) -> Result<LayerAnnotation, GcodeError> {
     let mut inserted = 0usize;
     let mut already_present = 0usize;
     let mut disagreements = Vec::new();
+    let finishing_tail = spiral_finishing_tail(&lines);
+
+    let mut cross_check = |index: usize, layer: usize| {
+        if let Some(theirs) = slicer_layer_number(&lines, index + 1) {
+            if theirs != layer {
+                disagreements.push(format!(
+                    "line {}: counted layer {layer}, the slicer's own `M73 L{theirs}` says {theirs}",
+                    index + 1
+                ));
+            }
+        }
+    };
 
     for (index, line) in lines.iter().enumerate() {
         out.push_str(line);
         out.push('\n');
 
         if line.trim() != LAYER_CHANGE_MARKER {
+            continue;
+        }
+        if finishing_tail == Some(index) {
+            // The last layer again, not a new one: the machine stays on it,
+            // and the repeated `M73 L` has to say so.
+            cross_check(index, layer);
             continue;
         }
         layer += 1;
@@ -78,14 +96,7 @@ pub fn annotate_layers(gcode: &str) -> Result<LayerAnnotation, GcodeError> {
         out.push('\n');
         inserted += 1;
 
-        if let Some(theirs) = slicer_layer_number(&lines, index + 1) {
-            if theirs != layer {
-                disagreements.push(format!(
-                    "line {}: counted layer {layer}, the slicer's own `M73 L{theirs}` says {theirs}",
-                    index + 1
-                ));
-            }
-        }
+        cross_check(index, layer);
     }
 
     Ok(LayerAnnotation {
@@ -129,7 +140,9 @@ pub struct LayerNumbering {
 /// Stricter than [`annotate_layers`]: a disagreement with the slicer's own
 /// `M73 L` is an error here, because this pass runs on our own slices,
 /// where the two counters come from the same layer index and can only
-/// differ if one of the two is broken.
+/// differ if one of the two is broken. The one marker that is not a layer,
+/// the spiral vase finishing tail, is the last layer again and is checked as
+/// that layer (see `spiral_finishing_tail`).
 pub fn number_layers(gcode: &str) -> Result<LayerNumbering, GcodeError> {
     let annotated = annotate_layers(gcode)?;
     if !annotated.disagreements.is_empty() {
@@ -188,11 +201,63 @@ fn layer_reports_itself(lines: &[&str], from: usize) -> bool {
         .any(|l| l.trim().starts_with(CURRENT_LAYER_COMMAND))
 }
 
+/// How far below a `;LAYER_CHANGE` its own header lines can sit. Bounded so a
+/// scan does not wander into the following layer and read the wrong one.
+const LOOKAHEAD: usize = 25;
+
+/// The line OrcaSlicer's config block carries for a spiral vase slice.
+const SPIRAL_MODE_ON: &str = "; spiral_mode = 1";
+
+/// The `;LAYER_CHANGE` of a spiral vase finishing tail, if the file ends with
+/// one.
+///
+/// With spiral vase on and relative extrusion, libslic3r ramps the flow down
+/// at the top (`SpiralVase::process_layer`, `transition_out`) by appending a
+/// copy of the last layer: every line of it but the moves — the marker, the
+/// same `;Z:`, `layer_change_gcode` with the same `M73 L` — and then the
+/// layer's path again, flat, at the top height. That is the end of the last
+/// layer, not a layer of its own; the slicer's `M73 L` and its `total layers
+/// count` both leave it out, and counting it told the machine one layer more
+/// than the print has.
+///
+/// Only that exact shape is taken for a tail: a spiral vase file whose last
+/// marker repeats the height of the one before it. Anything else is counted
+/// as before, and the tail's own `M73 L` is still checked.
+fn spiral_finishing_tail(lines: &[&str]) -> Option<usize> {
+    if !lines.iter().rev().any(|l| l.trim() == SPIRAL_MODE_ON) {
+        return None;
+    }
+    let mut markers = lines
+        .iter()
+        .enumerate()
+        .rev()
+        .filter(|(_, l)| l.trim() == LAYER_CHANGE_MARKER)
+        .map(|(index, _)| index);
+    let last = markers.next()?;
+    let before = markers.next()?;
+    let height = layer_z(lines, last + 1)?;
+    (layer_z(lines, before + 1)? == height).then_some(last)
+}
+
+/// The height a layer header announces: `;Z:` from OrcaSlicer, `; Z_HEIGHT:`
+/// for a Bambu printer profile.
+fn layer_z(lines: &[&str], from: usize) -> Option<f64> {
+    lines
+        .iter()
+        .skip(from)
+        .take(LOOKAHEAD)
+        .take_while(|l| l.trim() != LAYER_CHANGE_MARKER)
+        .find_map(|l| {
+            let line = l.trim();
+            line.strip_prefix(";Z:")
+                .or_else(|| line.strip_prefix("; Z_HEIGHT:"))
+                .and_then(|z| z.trim().parse().ok())
+        })
+}
+
 /// The `M73 L<n>` OrcaSlicer emits shortly after each layer change, if it
-/// is within the next few lines. Bounded so a scan does not wander into
-/// the following layer and compare against the wrong number.
+/// is within the next few lines.
 fn slicer_layer_number(lines: &[&str], from: usize) -> Option<usize> {
-    const LOOKAHEAD: usize = 25;
     lines
         .iter()
         .skip(from)
@@ -414,6 +479,84 @@ mod tests {
             GcodeError::LayerCountDisagrees { report } => assert!(report.contains("M73 L7")),
             other => panic!("wrong error: {other}"),
         }
+    }
+
+    /// A spiral vase slice as libslic3r ends it with relative extrusion: the
+    /// last layer's header again — same `;Z:`, same `M73 L` — above the flat
+    /// flow ramp-down at the top, and `spiral_mode = 1` in the config block.
+    fn spiral(layers: usize) -> String {
+        format!(
+            "{};LAYER_CHANGE\n;Z:{:.1}\n;HEIGHT:0.2\nG92 E0\nM73 L{layers}\nG1 X12 Y10 E.1\n\
+             G1 E-.8 F2700\n; CONFIG_BLOCK_START\n; spiral_mode = 1\n; CONFIG_BLOCK_END\n",
+            finished(layers),
+            layers as f64 * 0.2
+        )
+    }
+
+    /// Replace the last `from` in `source`: the tail's header, not the
+    /// layer it repeats.
+    fn replace_last(source: &str, from: &str, to: &str) -> String {
+        let at = source.rfind(from).expect("present");
+        format!("{}{to}{}", &source[..at], &source[at + from.len()..])
+    }
+
+    #[test]
+    fn a_spiral_vase_finishing_tail_is_the_last_layer_not_a_new_one() {
+        let result = number_layers(&spiral(3)).expect("numbers a spiral vase slice");
+        assert_eq!(result.layers, 3);
+        assert_eq!(result.inserted, 3);
+        assert!(result
+            .gcode
+            .contains("SET_PRINT_STATS_INFO TOTAL_LAYER=3\n"));
+        assert_eq!(result.gcode.matches(CURRENT_LAYER_COMMAND).count(), 3);
+        assert!(!result.gcode.contains("CURRENT_LAYER=4"));
+    }
+
+    #[test]
+    fn numbering_a_spiral_vase_slice_twice_changes_nothing() {
+        let once = number_layers(&spiral(4)).unwrap();
+        let twice = number_layers(&once.gcode).unwrap();
+        assert_eq!(twice.inserted, 0);
+        assert_eq!(twice.already_present, 4);
+        assert_eq!(once.gcode, twice.gcode);
+    }
+
+    /// The same repeated header in a file that is not a spiral vase is not
+    /// excused: there nothing explains it.
+    #[test]
+    fn a_repeated_last_layer_outside_spiral_vase_is_still_refused() {
+        let source = spiral(3).replace("; spiral_mode = 1\n", "; spiral_mode = 0\n");
+        let err = number_layers(&source).expect_err("refused");
+        assert!(
+            matches!(err, GcodeError::LayerCountDisagrees { .. }),
+            "{err}"
+        );
+    }
+
+    /// The tail is checked as the layer it repeats, so a wrong number in it
+    /// is still caught.
+    #[test]
+    fn a_spiral_tail_whose_marker_disagrees_is_refused() {
+        let source = replace_last(&spiral(3), "M73 L3\n", "M73 L4\n");
+        match number_layers(&source).expect_err("refused") {
+            GcodeError::LayerCountDisagrees { report } => {
+                assert!(report.contains("counted layer 3"), "{report}");
+                assert!(report.contains("M73 L4"), "{report}");
+            }
+            other => panic!("wrong error: {other}"),
+        }
+    }
+
+    /// Only a header at the same height is a tail. A last marker one layer
+    /// up is a layer, and here its `M73 L` contradicts it.
+    #[test]
+    fn a_spiral_last_layer_at_a_new_height_is_counted() {
+        let source = replace_last(&spiral(3), ";Z:0.6\n", ";Z:0.8\n");
+        let err = number_layers(&source).expect_err("refused");
+        assert!(
+            matches!(err, GcodeError::LayerCountDisagrees { .. }),
+            "{err}"
+        );
     }
 
     #[test]
