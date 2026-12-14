@@ -1,0 +1,34 @@
+{
+  "models": {
+    "elegoo-cc": {
+      "printer_cfg": {
+        "url": "https://github.com/OrcaSlicer/OrcaSlicer/blob/40ecc66f78ed72dc368e0c1ebe40d77f00cc8a19/resources/profiles/Elegoo/machine/ECC/Elegoo%20Centauri%20Carbon%200.4%20nozzle.json",
+        "source": "Первые значения machine_max_speed_x/y/z, machine_max_acceleration_x/y/z и machine_max_jerk_x/y из https://github.com/OrcaSlicer/OrcaSlicer/blob/40ecc66f78ed72dc368e0c1ebe40d77f00cc8a19/resources/profiles/Elegoo/machine/fdm_elegoo_3dp_001_common.json",
+        "max_velocity": 500,
+        "max_accel": 20000,
+        "max_z_velocity": 20,
+        "max_z_accel": 500,
+        "square_corner_velocity": 9
+      },
+      "chamber": {
+        "max": 0,
+        "source": "support_chamber_temp_control = 0: https://github.com/OrcaSlicer/OrcaSlicer/blob/40ecc66f78ed72dc368e0c1ebe40d77f00cc8a19/resources/profiles/Elegoo/machine/fdm_machine_common.json"
+      }
+    },
+    "elegoo-cc2": {
+      "printer_cfg": {
+        "url": "https://github.com/OrcaSlicer/OrcaSlicer/blob/40ecc66f78ed72dc368e0c1ebe40d77f00cc8a19/resources/profiles/Elegoo/machine/ECC2/Elegoo%20Centauri%20Carbon%202%200.4%20nozzle.json",
+        "source": "Первые значения machine_max_speed_x/y/z и machine_max_acceleration_x/y из https://github.com/OrcaSlicer/OrcaSlicer/blob/40ecc66f78ed72dc368e0c1ebe40d77f00cc8a19/resources/profiles/Elegoo/machine/fdm_elegoo_3dp_001_common.json; machine_max_acceleration_z и machine_max_jerk_x/y из https://github.com/OrcaSlicer/OrcaSlicer/blob/40ecc66f78ed72dc368e0c1ebe40d77f00cc8a19/resources/profiles/Elegoo/machine/ECC2/Elegoo%20Centauri%20Carbon%202%200.4%20nozzle.json",
+        "max_velocity": 500,
+        "max_accel": 20000,
+        "max_z_velocity": 20,
+        "max_z_accel": 500,
+        "square_corner_velocity": 9
+      },
+      "chamber": {
+        "max": 0,
+        "source": "support_chamber_temp_control = 0: https://github.com/OrcaSlicer/OrcaSlicer/blob/40ecc66f78ed72dc368e0c1ebe40d77f00cc8a19/resources/profiles/Elegoo/machine/fdm_machine_common.json"
+      }
+    }
+  }
+}

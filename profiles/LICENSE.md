@@ -102,6 +102,8 @@ this command alone.
 Catalogs under `catalog/<vendor>/` are written by `scripts/profiles/generate.py`;
 they are not edited by hand.
 
+### QIDI
+
 - Source: OrcaSlicer tag `v2.5.0`, commit `40ecc66f78ed72dc368e0c1ebe40d77f00cc8a19`
   (`resources/profiles/Qidi/` and `resources/profiles/Qidi.json`), licensed
   `AGPL-3.0-or-later` (same terms as above).
@@ -176,4 +178,25 @@ they are not edited by hand.
 python3 scripts/profiles/generate.py --vendor qidi --orca-tag v2.5.0 \
   --schema settings_schema.json --libslic3r-keys libslic3r_keys.json \
   --out profiles/catalog/qidi
+```
+
+### Elegoo Centauri Carbon and Centauri Carbon 2
+
+The source is the OrcaSlicer vendor index `resources/profiles/Elegoo.json`
+and tree `resources/profiles/Elegoo/` at tag `v2.5.0`, commit
+`40ecc66f78ed72dc368e0c1ebe40d77f00cc8a19`, under `AGPL-3.0-or-later`.
+On 2026-12-13 the generator flattened inheritance, converted settings to the
+Protype schema, assigned preset IDs, and packaged the default kits and bed
+assets for each nozzle. Both models use motion limits from their Orca machine
+profiles, CoreXY kinematics, one extruder and a chamber temperature limit of
+zero. The Elegoo filament-change templates are preserved. Each preset records
+its origin, and `catalog/elegoo/report.json` lists the limit sources and the
+settings omitted during conversion.
+
+Rebuild with the Slicer snapshots described above.
+
+```bash
+python3 scripts/profiles/generate.py --vendor elegoo --orca-tag v2.5.0 \
+  --schema .gen-inputs/settings_schema.json --libslic3r-keys .gen-inputs/libslic3r_keys.json \
+  --out profiles/catalog/elegoo
 ```

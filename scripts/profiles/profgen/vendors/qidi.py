@@ -1,12 +1,13 @@
 """Модели QIDI и правила QIDI поверх профилей Orca (С1, С10, С13)."""
-import copy
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
 from ..errors import GeneratorError
-from ..limits import ModelLimits, apply_limits, cap_value
+from ..limits import ModelLimits
 from ..rules import RuleHit, RuleResult
+from .common import (VendorModel as BaseModel, filament_chamber_limit, machine_limits,
+                     single_extruder_corexy_extras as machine_extras)
 
 VENDOR_ID = "qidi"
 VENDOR_DIR = "Qidi"
@@ -50,10 +51,7 @@ RULE_TARGETS: dict[str, tuple[str, str]] = {
 
 
 @dataclass(frozen=True)
-class VendorModel:
-    key: str
-    orca_name: str
-    display_name: str
+class VendorModel(BaseModel):
     has_box: bool
 
 
@@ -109,11 +107,8 @@ def machine_rules(
 ) -> RuleResult:
     """Правила машины: лимиты, обёртка смены Box, камера, тип сопла, ретракт X-Max 4."""
     name = _preset_name(machine)
-    hits: list[RuleHit] = []
-
-    values, report = apply_limits(machine, limits)
-    if values != dict(machine):
-        hits.append(RuleHit("limits", name))
+    base = machine_limits(model, machine, limits)
+    values, hits = base.values, list(base.hits)
 
     if model.has_box:
         template = values.get("change_filament_gcode")
@@ -125,10 +120,6 @@ def machine_rules(
         values["change_filament_gcode"], lifted = clamp_toolchange_lift(values["change_filament_gcode"])
         if lifted:
             hits.append(RuleHit("clamp_toolchange_lift", name))
-
-    if limits.chamber_max == 0 and values.get("support_chamber_temp_control") != "0":
-        values["support_chamber_temp_control"] = "0"
-        hits.append(RuleHit("no_chamber_heater", name))
 
     if "nozzle_type" in values:
         nozzle = _replace_nozzle(values["nozzle_type"])
@@ -143,7 +134,7 @@ def machine_rules(
             values["retraction_speed"] = wanted
             hits.append(RuleHit("xmax4_retraction_speed", name))
 
-    return RuleResult(values, tuple(hits), report)
+    return RuleResult(values, tuple(hits), base.limits)
 
 
 def _filament_base_type(filament: Mapping[str, Any]) -> str:
@@ -159,15 +150,8 @@ def filament_rules(
 ) -> RuleResult:
     """Правила пластика: предел камеры по строжайшей модели, вытяжка X-Max 4 для ABS/ASA."""
     name = _preset_name(filament)
-    values = copy.deepcopy(dict(filament))
-    hits: list[RuleHit] = []
-
-    if models and "chamber_temperature" in values:
-        cap = min(limits[model.key].chamber_max for model in models)
-        clamped = cap_value(values["chamber_temperature"], cap)
-        if clamped != values["chamber_temperature"]:
-            values["chamber_temperature"] = clamped
-            hits.append(RuleHit("chamber_clamp", name))
+    base = filament_chamber_limit(filament, models, limits)
+    values, hits = base.values, list(base.hits)
 
     has_verified = any(model.key == VERIFIED_MODEL_KEY for model in models)
     if has_verified and _filament_base_type(values) in EXHAUST_OFF_TYPES:
@@ -176,14 +160,3 @@ def filament_rules(
             hits.append(RuleHit("exhaust_off_abs_asa", name))
 
     return RuleResult(values, tuple(hits), {})
-
-
-def machine_extras(model: VendorModel, limits: ModelLimits, extruder_id: str) -> dict[str, Any]:
-    """Ключи схемы, которых нет в Orca."""
-    return {
-        "kinematics": "corexy",
-        "extruder_count": 1,
-        "extruder_slots": [extruder_id],
-        "has_chamber_heater": limits.chamber_max > 0,
-        "chamber_max_temperature": limits.chamber_max,
-    }

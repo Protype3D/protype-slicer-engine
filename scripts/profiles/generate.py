@@ -18,9 +18,9 @@ from profgen.limits import load_limits  # noqa: E402
 from profgen.orca_tree import VendorTree  # noqa: E402
 from profgen.output import write_output  # noqa: E402
 from profgen.package import _ru_count, build_vendor  # noqa: E402
-from profgen.vendors import qidi  # noqa: E402
+from profgen.vendors import elegoo, qidi  # noqa: E402
 
-VENDORS = {"qidi": qidi}
+VENDORS = {"qidi": qidi, "elegoo": elegoo}
 EXIT_OK = 0
 EXIT_ERROR = 2
 CACHE_SUBDIR = "protype-profiles"

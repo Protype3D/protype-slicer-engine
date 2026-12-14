@@ -1,0 +1,1129 @@
+{
+ "carried_ahead": {},
+ "counts": {
+  "extruder": 8,
+  "filament": 66,
+  "machine": 8,
+  "process": 42
+ },
+ "derived_not_in_schema": {},
+ "dropped_keys": {
+  "filament": {
+   "additional_cooling_fan_speed": 33,
+   "chamber_temperatures": 66,
+   "cool_plate_temp": 66,
+   "cool_plate_temp_initial_layer": 66,
+   "eng_plate_temp": 66,
+   "eng_plate_temp_initial_layer": 66,
+   "fan_cooling_layer_time": 66,
+   "filament_deretraction_speed": 66,
+   "filament_minimal_purge_on_wipe_tower": 66,
+   "filament_retract_before_wipe": 66,
+   "filament_retract_restart_extra": 66,
+   "filament_retract_when_changing_layer": 66,
+   "filament_retraction_minimum_travel": 66,
+   "filament_wipe": 66,
+   "filament_wipe_distance": 66,
+   "filament_z_hop": 66,
+   "filament_z_hop_types": 66,
+   "full_fan_speed_layer": 66,
+   "overhang_fan_speed": 66,
+   "overhang_fan_threshold": 66,
+   "required_nozzle_HRC": 66,
+   "slow_down_min_speed": 66,
+   "temperature_vitrification": 66,
+   "textured_plate_temp": 66,
+   "textured_plate_temp_initial_layer": 66
+  },
+  "machine": {
+   "auto_toolchange_command": 8,
+   "auxiliary_fan": 8,
+   "bed_texture_area": 8,
+   "best_object_pos": 8,
+   "cooling_tube_retraction": 8,
+   "default_bed_type": 4,
+   "disable_m73": 8,
+   "enable_filament_ramming": 8,
+   "extruder_clearance_max_radius": 8,
+   "extruder_colour": 8,
+   "host_type": 8,
+   "machine_load_filament_time": 8,
+   "machine_min_extruding_rate": 8,
+   "machine_min_travel_rate": 8,
+   "machine_unload_filament_time": 8,
+   "manual_filament_change": 8,
+   "nozzle_volume": 8,
+   "parking_pos_retraction": 8,
+   "printer_structure": 8,
+   "printer_technology": 8,
+   "purge_in_prime_tower": 8,
+   "retract_restart_extra_toolchange": 8,
+   "scan_first_layer": 8,
+   "single_extruder_multi_material": 8,
+   "support_air_filtration": 8,
+   "support_multi_filament": 8,
+   "support_wan_network": 4,
+   "upward_compatible_machine": 8
+  },
+  "process": {
+   "enable_prime_tower": 42,
+   "filename_format": 42,
+   "interface_shells": 42,
+   "prime_tower_width": 42,
+   "standby_temperature_delta": 42,
+   "tree_support_branch_diameter_double_wall": 42,
+   "wall_infill_order": 42,
+   "wipe_tower_no_sparse_layers": 42,
+   "wipe_tower_wall_type": 42
+  }
+ },
+ "hand_kits": {},
+ "inputs": {
+  "libslic3r_keys_sha256": "7520bd0d6660733e15d3dd28c76c5b7c8a6e0a8ba8b99d6056d2c9e5a99228a2",
+  "libslic3r_pin": "59d84d8784831f8d2542165a89c69272d8d781f7",
+  "schema_sha256": "ddfc1759506f0a9adac62ba71d38159087a1dba258f51695546bd64e90d81ac6",
+  "schema_version": 2
+ },
+ "limits": {
+  "Elegoo Centauri Carbon 0.2 nozzle": {
+   "machine_max_acceleration_extruding": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_travel": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_x": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_y": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_z": {
+    "cfg": 500,
+    "dropped": false,
+    "profile": [
+     "500",
+     "200"
+    ],
+    "result": [
+     "500",
+     "200"
+    ]
+   },
+   "machine_max_jerk_x": {
+    "cfg": 9,
+    "dropped": false,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_jerk_y": {
+    "cfg": 9,
+    "dropped": false,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_speed_x": {
+    "cfg": 500,
+    "dropped": false,
+    "profile": [
+     "500",
+     "200"
+    ],
+    "result": [
+     "500",
+     "200"
+    ]
+   },
+   "machine_max_speed_y": {
+    "cfg": 500,
+    "dropped": false,
+    "profile": [
+     "500",
+     "200"
+    ],
+    "result": [
+     "500",
+     "200"
+    ]
+   },
+   "machine_max_speed_z": {
+    "cfg": 20,
+    "dropped": false,
+    "profile": [
+     "20",
+     "20"
+    ],
+    "result": [
+     "20",
+     "20"
+    ]
+   }
+  },
+  "Elegoo Centauri Carbon 0.4 nozzle": {
+   "machine_max_acceleration_extruding": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_travel": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_x": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_y": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_z": {
+    "cfg": 500,
+    "dropped": false,
+    "profile": [
+     "500",
+     "200"
+    ],
+    "result": [
+     "500",
+     "200"
+    ]
+   },
+   "machine_max_jerk_x": {
+    "cfg": 9,
+    "dropped": false,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_jerk_y": {
+    "cfg": 9,
+    "dropped": false,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_speed_x": {
+    "cfg": 500,
+    "dropped": false,
+    "profile": [
+     "500",
+     "200"
+    ],
+    "result": [
+     "500",
+     "200"
+    ]
+   },
+   "machine_max_speed_y": {
+    "cfg": 500,
+    "dropped": false,
+    "profile": [
+     "500",
+     "200"
+    ],
+    "result": [
+     "500",
+     "200"
+    ]
+   },
+   "machine_max_speed_z": {
+    "cfg": 20,
+    "dropped": false,
+    "profile": [
+     "20",
+     "20"
+    ],
+    "result": [
+     "20",
+     "20"
+    ]
+   }
+  },
+  "Elegoo Centauri Carbon 0.6 nozzle": {
+   "machine_max_acceleration_extruding": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_travel": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_x": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_y": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_z": {
+    "cfg": 500,
+    "dropped": false,
+    "profile": [
+     "500",
+     "200"
+    ],
+    "result": [
+     "500",
+     "200"
+    ]
+   },
+   "machine_max_jerk_x": {
+    "cfg": 9,
+    "dropped": false,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_jerk_y": {
+    "cfg": 9,
+    "dropped": false,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_speed_x": {
+    "cfg": 500,
+    "dropped": false,
+    "profile": [
+     "500",
+     "200"
+    ],
+    "result": [
+     "500",
+     "200"
+    ]
+   },
+   "machine_max_speed_y": {
+    "cfg": 500,
+    "dropped": false,
+    "profile": [
+     "500",
+     "200"
+    ],
+    "result": [
+     "500",
+     "200"
+    ]
+   },
+   "machine_max_speed_z": {
+    "cfg": 20,
+    "dropped": false,
+    "profile": [
+     "20",
+     "20"
+    ],
+    "result": [
+     "20",
+     "20"
+    ]
+   }
+  },
+  "Elegoo Centauri Carbon 0.8 nozzle": {
+   "machine_max_acceleration_extruding": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_travel": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_x": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_y": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_z": {
+    "cfg": 500,
+    "dropped": false,
+    "profile": [
+     "500",
+     "200"
+    ],
+    "result": [
+     "500",
+     "200"
+    ]
+   },
+   "machine_max_jerk_x": {
+    "cfg": 9,
+    "dropped": false,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_jerk_y": {
+    "cfg": 9,
+    "dropped": false,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_speed_x": {
+    "cfg": 500,
+    "dropped": false,
+    "profile": [
+     "500",
+     "200"
+    ],
+    "result": [
+     "500",
+     "200"
+    ]
+   },
+   "machine_max_speed_y": {
+    "cfg": 500,
+    "dropped": false,
+    "profile": [
+     "500",
+     "200"
+    ],
+    "result": [
+     "500",
+     "200"
+    ]
+   },
+   "machine_max_speed_z": {
+    "cfg": 20,
+    "dropped": false,
+    "profile": [
+     "20",
+     "20"
+    ],
+    "result": [
+     "20",
+     "20"
+    ]
+   }
+  },
+  "Elegoo Centauri Carbon 2 0.2 nozzle": {
+   "machine_max_acceleration_extruding": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_travel": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_x": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_y": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_z": {
+    "cfg": 500,
+    "dropped": false,
+    "profile": [
+     "500",
+     "500"
+    ],
+    "result": [
+     "500",
+     "500"
+    ]
+   },
+   "machine_max_jerk_x": {
+    "cfg": 9,
+    "dropped": false,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_jerk_y": {
+    "cfg": 9,
+    "dropped": false,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_speed_x": {
+    "cfg": 500,
+    "dropped": false,
+    "profile": [
+     "500",
+     "200"
+    ],
+    "result": [
+     "500",
+     "200"
+    ]
+   },
+   "machine_max_speed_y": {
+    "cfg": 500,
+    "dropped": false,
+    "profile": [
+     "500",
+     "200"
+    ],
+    "result": [
+     "500",
+     "200"
+    ]
+   },
+   "machine_max_speed_z": {
+    "cfg": 20,
+    "dropped": false,
+    "profile": [
+     "20",
+     "20"
+    ],
+    "result": [
+     "20",
+     "20"
+    ]
+   }
+  },
+  "Elegoo Centauri Carbon 2 0.4 nozzle": {
+   "machine_max_acceleration_extruding": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_travel": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_x": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_y": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_z": {
+    "cfg": 500,
+    "dropped": false,
+    "profile": [
+     "500",
+     "500"
+    ],
+    "result": [
+     "500",
+     "500"
+    ]
+   },
+   "machine_max_jerk_x": {
+    "cfg": 9,
+    "dropped": false,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_jerk_y": {
+    "cfg": 9,
+    "dropped": false,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_speed_x": {
+    "cfg": 500,
+    "dropped": false,
+    "profile": [
+     "500",
+     "200"
+    ],
+    "result": [
+     "500",
+     "200"
+    ]
+   },
+   "machine_max_speed_y": {
+    "cfg": 500,
+    "dropped": false,
+    "profile": [
+     "500",
+     "200"
+    ],
+    "result": [
+     "500",
+     "200"
+    ]
+   },
+   "machine_max_speed_z": {
+    "cfg": 20,
+    "dropped": false,
+    "profile": [
+     "20",
+     "20"
+    ],
+    "result": [
+     "20",
+     "20"
+    ]
+   }
+  },
+  "Elegoo Centauri Carbon 2 0.6 nozzle": {
+   "machine_max_acceleration_extruding": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_travel": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_x": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_y": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_z": {
+    "cfg": 500,
+    "dropped": false,
+    "profile": [
+     "500",
+     "500"
+    ],
+    "result": [
+     "500",
+     "500"
+    ]
+   },
+   "machine_max_jerk_x": {
+    "cfg": 9,
+    "dropped": false,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_jerk_y": {
+    "cfg": 9,
+    "dropped": false,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_speed_x": {
+    "cfg": 500,
+    "dropped": false,
+    "profile": [
+     "500",
+     "200"
+    ],
+    "result": [
+     "500",
+     "200"
+    ]
+   },
+   "machine_max_speed_y": {
+    "cfg": 500,
+    "dropped": false,
+    "profile": [
+     "500",
+     "200"
+    ],
+    "result": [
+     "500",
+     "200"
+    ]
+   },
+   "machine_max_speed_z": {
+    "cfg": 20,
+    "dropped": false,
+    "profile": [
+     "20",
+     "20"
+    ],
+    "result": [
+     "20",
+     "20"
+    ]
+   }
+  },
+  "Elegoo Centauri Carbon 2 0.8 nozzle": {
+   "machine_max_acceleration_extruding": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_travel": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_x": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_y": {
+    "cfg": 20000,
+    "dropped": false,
+    "profile": [
+     "20000",
+     "20000"
+    ],
+    "result": [
+     "20000",
+     "20000"
+    ]
+   },
+   "machine_max_acceleration_z": {
+    "cfg": 500,
+    "dropped": false,
+    "profile": [
+     "500",
+     "500"
+    ],
+    "result": [
+     "500",
+     "500"
+    ]
+   },
+   "machine_max_jerk_x": {
+    "cfg": 9,
+    "dropped": false,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_jerk_y": {
+    "cfg": 9,
+    "dropped": false,
+    "profile": [
+     "9",
+     "9"
+    ],
+    "result": [
+     "9",
+     "9"
+    ]
+   },
+   "machine_max_speed_x": {
+    "cfg": 500,
+    "dropped": false,
+    "profile": [
+     "500",
+     "200"
+    ],
+    "result": [
+     "500",
+     "200"
+    ]
+   },
+   "machine_max_speed_y": {
+    "cfg": 500,
+    "dropped": false,
+    "profile": [
+     "500",
+     "200"
+    ],
+    "result": [
+     "500",
+     "200"
+    ]
+   },
+   "machine_max_speed_z": {
+    "cfg": 20,
+    "dropped": false,
+    "profile": [
+     "20",
+     "20"
+    ],
+    "result": [
+     "20",
+     "20"
+    ]
+   }
+  }
+ },
+ "limits_from_slicer_profile": [
+  "elegoo-cc",
+  "elegoo-cc2"
+ ],
+ "limits_origin": {
+  "elegoo-cc": {
+   "note": "Первые значения machine_max_speed_x/y/z, machine_max_acceleration_x/y/z и machine_max_jerk_x/y из https://github.com/OrcaSlicer/OrcaSlicer/blob/40ecc66f78ed72dc368e0c1ebe40d77f00cc8a19/resources/profiles/Elegoo/machine/fdm_elegoo_3dp_001_common.json",
+   "origin": "slicer_profile",
+   "url": "https://github.com/OrcaSlicer/OrcaSlicer/blob/40ecc66f78ed72dc368e0c1ebe40d77f00cc8a19/resources/profiles/Elegoo/machine/ECC/Elegoo%20Centauri%20Carbon%200.4%20nozzle.json"
+  },
+  "elegoo-cc2": {
+   "note": "Первые значения machine_max_speed_x/y/z и machine_max_acceleration_x/y из https://github.com/OrcaSlicer/OrcaSlicer/blob/40ecc66f78ed72dc368e0c1ebe40d77f00cc8a19/resources/profiles/Elegoo/machine/fdm_elegoo_3dp_001_common.json; machine_max_acceleration_z и machine_max_jerk_x/y из https://github.com/OrcaSlicer/OrcaSlicer/blob/40ecc66f78ed72dc368e0c1ebe40d77f00cc8a19/resources/profiles/Elegoo/machine/ECC2/Elegoo%20Centauri%20Carbon%202%200.4%20nozzle.json",
+   "origin": "slicer_profile",
+   "url": "https://github.com/OrcaSlicer/OrcaSlicer/blob/40ecc66f78ed72dc368e0c1ebe40d77f00cc8a19/resources/profiles/Elegoo/machine/ECC2/Elegoo%20Centauri%20Carbon%202%200.4%20nozzle.json"
+  }
+ },
+ "limits_unverified": [],
+ "per_model": {
+  "elegoo-cc": {
+   "extruder": 4,
+   "filament": 36,
+   "machine": 4,
+   "process": 21
+  },
+  "elegoo-cc2": {
+   "extruder": 4,
+   "filament": 41,
+   "machine": 4,
+   "process": 21
+  }
+ },
+ "rejected": {
+  "extruder": {
+   "extruder_offset": {
+    "number '0x0'": 4,
+    "number '0x1.5'": 4
+   }
+  },
+  "filament": {
+   "filament_retraction_length": {
+    "nil": 61
+   },
+   "filament_retraction_speed": {
+    "nil": 66
+   },
+   "filament_type": {
+    "enum 'PET'": 1
+   }
+  },
+  "process": {
+   "infill_anchor": {
+    "percent for absolute value": 42
+   }
+  }
+ },
+ "rule_keys_outside_schema": [],
+ "rules": {},
+ "skipped_assets": [],
+ "source": {
+  "commit": "40ecc66f78ed72dc368e0c1ebe40d77f00cc8a19",
+  "repo": "https://github.com/OrcaSlicer/OrcaSlicer",
+  "tag": "v2.5.0"
+ },
+ "vendor_id": "elegoo"
+}
