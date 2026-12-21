@@ -14,15 +14,23 @@
 //! stands inside the edge of the next, a T-junction: the surface is closed, only
 //! not by its edges, and it is cut again between the corners it has: see
 //! [`crate::open_mesh`].
+//!
+//! If the mesh is still open, try the bounded repairs in [`crate::repair`] last.
+//! They cancel duplicate faces, remove extra sheets on edges with three or
+//! more faces and fill small planar holes within the size and area limits.
+//! Beyond those limits we refuse the surface rather than guess at a patch.
+//! A refusal describes the mesh before this attempt. Once the surface is
+//! closed, `solid_of_surface` unites overlapping shells.
 
 use std::collections::HashMap;
 
 use manifold_rust::manifold::Manifold;
-use manifold_rust::types::{Error as KernelError, MeshGL64};
+use manifold_rust::types::Error as KernelError;
 
-use crate::mesh::{count_unpaired, TriangleMesh};
+use crate::mesh::{count_unpaired, cross, dot, TriangleMesh};
 pub use crate::open_mesh::OpenMesh;
 use crate::open_mesh::{join_t_junctions, survey};
+use crate::repair::{repair_open_mesh, solid_of_surface, RepairReport, RepairStop};
 use crate::shared_edge::{balanced, split_shared_edges};
 use crate::tree::MAX_DIMENSION_MM;
 
@@ -70,9 +78,10 @@ pub enum ImportError {
     /// `open` is the count of directed edges without a partner, as
     /// [`TriangleMesh::unpaired_edges`] gives it; `defects` says what they are.
     #[error(
-        "the mesh is not closed{}: {defects}, so it has no inside for a boolean to work on. \
+        "the mesh is not closed{}: {}, so it has no inside for a boolean to work on. \
          Repair the mesh to use it in a tree",
-        if defects.joined_t_junction_edges > 0 { " after joining its T-junctions" } else { "" }
+        if defects.joined_t_junction_edges > 0 { " after joining its T-junctions" } else { "" },
+        refusal_text(defects)
     )]
     NotClosed { open: usize, defects: Box<OpenMesh> },
     #[error(
@@ -90,6 +99,7 @@ pub enum ImportError {
 pub struct ImportedSolid {
     solid: Manifold,
     t_junction_edges: usize,
+    repair: RepairReport,
 }
 
 impl ImportedSolid {
@@ -100,6 +110,19 @@ impl ImportedSolid {
     /// unpaired edges are where pieces of it touch: those come out split and
     /// [`SHARED_EDGE_GAP_MM`](crate::shared_edge::SHARED_EDGE_GAP_MM) apart.
     pub fn from_mesh(mesh: &TriangleMesh) -> Result<Self, ImportError> {
+        Self::import(mesh, true)
+    }
+
+    /// [`Self::from_mesh`] without the bounded repairs of [`crate::repair`]: a
+    /// mesh that stays open after the weld, the shared-edge split and the
+    /// T-junction join is refused. For a mesh the daemon made itself, such as
+    /// a B-rep island meshed from STEP: if that one is open, the fault is
+    /// ours and a stray sheet or a patch would hide it.
+    pub fn from_mesh_strict(mesh: &TriangleMesh) -> Result<Self, ImportError> {
+        Self::import(mesh, false)
+    }
+
+    fn import(mesh: &TriangleMesh, repairing: bool) -> Result<Self, ImportError> {
         if mesh.is_empty() {
             return Err(ImportError::Empty);
         }
@@ -119,6 +142,18 @@ impl ImportedSolid {
         let (vertices, triangles) = mesh.indexed();
         let open = count_unpaired(triangles.iter().copied());
         let mut t_junction_edges = 0;
+        let mut repair = RepairReport::default();
+        let mut try_repair = |faces: &[[usize; 3]], joined| {
+            if !repairing {
+                return Err(refusal(mesh, &vertices, faces, joined, None));
+            }
+            repair_open_mesh(&vertices, faces)
+                .map(|fixed| {
+                    repair = fixed.report;
+                    (fixed.vertices, fixed.triangles)
+                })
+                .map_err(|stop| refusal(mesh, &vertices, faces, joined, Some(stop)))
+        };
         let (vertices, triangles) = if open == 0 {
             (vertices, triangles)
         } else if let Some(split) = split_shared_edges(&vertices, &triangles) {
@@ -139,14 +174,33 @@ impl ImportedSolid {
             } else if let Some(split) = split_shared_edges(&vertices, &joined.triangles) {
                 split
             } else {
-                return Err(refusal(mesh, &vertices, &joined.triangles, joined.edges));
+                try_repair(&joined.triangles, joined.edges)?
             }
         } else {
-            return Err(refusal(mesh, &vertices, &triangles, 0));
+            try_repair(&triangles, 0)?
         };
+        if triangles.len() > MAX_IMPORT_TRIANGLES {
+            return Err(ImportError::TooManyTriangles {
+                count: triangles.len(),
+                max: MAX_IMPORT_TRIANGLES,
+            });
+        }
         // Only now does this number mean anything: the divergence theorem is
         // for closed surfaces.
-        let volume = mesh.volume_mm3();
+        let volume = if repair.is_empty() {
+            mesh.volume_mm3()
+        } else {
+            // A missing patch or a stray sheet can change even the sign of
+            // the sum on the input, particularly far from the origin.
+            triangles
+                .iter()
+                .map(|face| {
+                    let [a, b, c] = face.map(|i| vertices[i]);
+                    dot(a, cross(b, c))
+                })
+                .sum::<f64>()
+                / 6.0
+        };
         if volume == 0.0 {
             return Err(ImportError::ZeroVolume);
         }
@@ -154,16 +208,13 @@ impl ImportedSolid {
             return Err(ImportError::InsideOut { volume });
         }
 
-        let solid = Manifold::from_mesh_gl64(&MeshGL64 {
-            num_prop: 3,
-            vert_properties: vertices.iter().flatten().copied().collect(),
-            tri_verts: triangles.iter().flatten().map(|v| *v as u64).collect(),
-            ..Default::default()
-        });
+        let (solid, merged) = solid_of_surface(&vertices, &triangles);
+        repair.merged_shells = merged;
         match solid.status() {
             KernelError::NoError => Ok(Self {
                 solid,
                 t_junction_edges,
+                repair,
             }),
             status => Err(ImportError::Kernel(status)),
         }
@@ -179,8 +230,25 @@ impl ImportedSolid {
         self.t_junction_edges
     }
 
+    /// Changes to the imported surface beyond joining T-junctions.
+    pub fn repair(&self) -> &RepairReport {
+        &self.repair
+    }
+
     pub(crate) fn solid(&self) -> &Manifold {
         &self.solid
+    }
+}
+
+/// Keep the established text after a T-junction join. The structured
+/// refusal carries the stop reason in both cases.
+fn refusal_text(defects: &OpenMesh) -> String {
+    if defects.joined_t_junction_edges > 0 {
+        let mut counts = defects.clone();
+        counts.repair_stopped = None;
+        counts.to_string()
+    } else {
+        defects.to_string()
     }
 }
 
@@ -192,6 +260,7 @@ fn refusal(
     vertices: &[[f64; 3]],
     triangles: &[[usize; 3]],
     joined: usize,
+    stop: Option<RepairStop>,
 ) -> ImportError {
     // Wound inside out as a whole: round a shared edge the faces then pair
     // across the empty wedges, and nothing splits.
@@ -200,7 +269,8 @@ fn refusal(
             volume: mesh.volume_mm3(),
         };
     }
-    let defects = survey(vertices, triangles, joined);
+    let mut defects = survey(vertices, triangles, joined);
+    defects.repair_stopped = stop.map(|why| why.to_string());
     ImportError::NotClosed {
         open: defects.open_edges,
         defects: Box::new(defects),

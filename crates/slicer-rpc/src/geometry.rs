@@ -163,15 +163,21 @@ pub fn handle_build(
         slicer_geometry::kernel_need(&p.tree).map_err(|e| RpcError::Project(e.to_string()))?;
         let resolved = imports::resolve(&p.tree, objects, &cache_root)?;
         let source_hash = resolved.key_of(&written);
-        let joined = resolved.t_junction_edges;
         let (built, path) =
             build_with_best_kernel(&p.tree, resolved.solids, &cache_root, &source_hash)?;
-        Ok((built, path, source_hash, joined))
+        Ok((
+            built,
+            path,
+            source_hash,
+            resolved.t_junction_edges,
+            resolved.repair,
+        ))
     })();
 
-    let (built, source_path, source_hash, t_junction_edges) = outcome.inspect_err(|why| {
-        keep_the_failed_recipe(&cache_root, &written.hash, &written.canonical, why)
-    })?;
+    let (built, source_path, source_hash, t_junction_edges, mut repair) =
+        outcome.inspect_err(|why| {
+            keep_the_failed_recipe(&cache_root, &written.hash, &written.canonical, why)
+        })?;
     let part = built.part();
 
     let bounds = part.bounds.clone();
@@ -217,10 +223,18 @@ pub fn handle_build(
         "kernel": built.kernel(),
         "has_faces": built.has_faces(),
     });
-    // Only when something was: a mesh closed as written was not repaired, and
-    // a reply without the field reads as before.
-    if t_junction_edges > 0 {
-        reply["repaired"] = json!({ "t_junction_edges": t_junction_edges });
+    // Round after summing across imports. Keep the old shape for a tree
+    // with only T-junctions, and omit the object for an untouched surface.
+    if t_junction_edges > 0 || !repair.is_empty() {
+        repair.dropped_area_mm2 = (repair.dropped_area_mm2 * 1000.0).round() / 1000.0;
+        let mut repaired = json!(repair);
+        repaired["t_junction_edges"] = json!(t_junction_edges);
+        if let Some(fields) = repaired.as_object_mut() {
+            fields.retain(|_, value| value.as_f64() != Some(0.0));
+            if !fields.is_empty() {
+                reply["repaired"] = repaired;
+            }
+        }
     }
     Ok(reply)
 }
@@ -381,7 +395,7 @@ fn island_mesh(island: &CsgNode, cache_root: &Path) -> Result<(String, ImportedS
         .map_err(|why| why.to_string())?;
     let stl = crate::dispatch::step_edit_mesh(&step.to_string_lossy(), &key, cache_root)?;
     let mesh = TriangleMesh::from_stl_path(&stl).map_err(|e| e.to_string())?;
-    let solid = ImportedSolid::from_mesh(&mesh).map_err(|e| e.to_string())?;
+    let solid = ImportedSolid::from_mesh_strict(&mesh).map_err(|e| e.to_string())?;
     Ok((stl.to_string_lossy().into_owned(), solid))
 }
 

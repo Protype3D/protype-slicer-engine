@@ -37,7 +37,7 @@ const MAX_FACE_CORNERS: usize = 512;
 
 /// A corner less than this off the line through its neighbours does not make
 /// a triangle with them.
-const MIN_EAR_HEIGHT_MM: f64 = 1e-2 * WELD_TOLERANCE_MM;
+pub(crate) const MIN_EAR_HEIGHT_MM: f64 = 1e-2 * WELD_TOLERANCE_MM;
 
 type Vertex = [f64; 3];
 type Edge = (usize, usize);
@@ -61,12 +61,19 @@ pub struct OpenMesh {
     pub open_chains: usize,
     /// Edges of three faces or more.
     pub non_manifold_edges: usize,
+    /// Edges with an odd number of faces, at least three.
+    pub odd_edges: usize,
+    /// Edges with an even number of faces, at least four.
+    pub even_edges: usize,
     /// Edges of two faces wound the same way along them.
     pub flipped_edges: usize,
     /// Pieces of the mesh that share no corner.
     pub shells: usize,
     /// Open edges whose T-junctions were joined before the mesh was counted.
     pub joined_t_junction_edges: usize,
+    /// Why the bounded repair left the mesh as surveyed.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub repair_stopped: Option<String>,
 }
 
 impl std::fmt::Display for OpenMesh {
@@ -114,7 +121,11 @@ impl std::fmt::Display for OpenMesh {
             f,
             "; {}",
             counted(self.shells, "separate shell", "separate shells")
-        )
+        )?;
+        if let Some(reason) = &self.repair_stopped {
+            write!(f, "; repair stopped: {reason}")?;
+        }
+        Ok(())
     }
 }
 
@@ -234,16 +245,18 @@ pub(crate) fn survey(vertices: &[Vertex], triangles: &[[usize; 3]], joined: usiz
             1 => survey.boundary_edges += 1,
             2 if sides[0].1 == sides[1].1 => survey.flipped_edges += 1,
             2 => {}
-            _ => survey.non_manifold_edges += 1,
+            n if n.is_multiple_of(2) => survey.even_edges += 1,
+            _ => survey.odd_edges += 1,
         }
     }
+    survey.non_manifold_edges = survey.odd_edges + survey.even_edges;
     (survey.boundary_loops, survey.open_chains) = rims(&faces);
     survey
 }
 
 /// The faces on each edge, and whether each runs along it from its lower
 /// vertex index to its higher one.
-fn faces_of_edges(triangles: &[[usize; 3]]) -> BTreeMap<Edge, Vec<(usize, bool)>> {
+pub(crate) fn faces_of_edges(triangles: &[[usize; 3]]) -> BTreeMap<Edge, Vec<(usize, bool)>> {
     let mut edges: BTreeMap<Edge, Vec<(usize, bool)>> = BTreeMap::new();
     for (face, &[a, b, c]) in triangles.iter().enumerate() {
         for (from, to) in [(a, b), (b, c), (c, a)] {
@@ -257,13 +270,13 @@ fn faces_of_edges(triangles: &[[usize; 3]]) -> BTreeMap<Edge, Vec<(usize, bool)>
 }
 
 /// Which shell each vertex belongs to: vertices joined through faces.
-struct Shells {
-    of_vertex: Vec<usize>,
-    count: usize,
+pub(crate) struct Shells {
+    pub(crate) of_vertex: Vec<usize>,
+    pub(crate) count: usize,
 }
 
 impl Shells {
-    fn of(vertex_count: usize, triangles: &[[usize; 3]]) -> Self {
+    pub(crate) fn of(vertex_count: usize, triangles: &[[usize; 3]]) -> Self {
         let mut parent: Vec<usize> = (0..vertex_count).collect();
         let mut used = vec![false; vertex_count];
         for &[a, b, c] in triangles {
@@ -285,7 +298,7 @@ impl Shells {
     }
 }
 
-fn root(parent: &mut [usize], mut at: usize) -> usize {
+pub(crate) fn root(parent: &mut [usize], mut at: usize) -> usize {
     while parent[at] != at {
         parent[at] = parent[parent[at]];
         at = parent[at];
@@ -495,14 +508,14 @@ fn thickness(vertices: &[Vertex], face: [usize; 3]) -> f64 {
     norm(cross(sub(b, a), sub(c, a))) / longest
 }
 
-fn neighbours(ring: &[usize], i: usize) -> [usize; 3] {
+pub(crate) fn neighbours(ring: &[usize], i: usize) -> [usize; 3] {
     let n = ring.len();
     [ring[(i + n - 1) % n], ring[i], ring[(i + 1) % n]]
 }
 
 /// How far corner `i` stands off the line through its neighbours, towards the
 /// outside of the turn the face winds by: negative where the ring bends back.
-fn ear_height(vertices: &[Vertex], ring: &[usize], i: usize, normal: Vertex) -> f64 {
+pub(crate) fn ear_height(vertices: &[Vertex], ring: &[usize], i: usize, normal: Vertex) -> f64 {
     let [p, c, q] = neighbours(ring, i).map(|v| vertices[v]);
     let base = norm(sub(q, p));
     if base <= f64::EPSILON {
@@ -522,7 +535,7 @@ fn ear_quality(vertices: &[Vertex], [p, c, q]: [usize; 3], normal: Vertex) -> f6
 
 /// Whether `v` lies inside triangle `tri` or on its sides, seen along `normal`:
 /// on them within [`MIN_EAR_HEIGHT_MM`].
-fn in_triangle(vertices: &[Vertex], tri: [usize; 3], v: usize, normal: Vertex) -> bool {
+pub(crate) fn in_triangle(vertices: &[Vertex], tri: [usize; 3], v: usize, normal: Vertex) -> bool {
     let x = vertices[v];
     (0..3).all(|k| {
         let from = vertices[tri[k]];

@@ -12,6 +12,7 @@ use std::path::{Path, PathBuf};
 use serde_json::json;
 use sha2::{Digest, Sha256};
 use slicer_geometry::import::{ImportError, ImportRef, ImportedSolid, Imports};
+use slicer_geometry::repair::RepairReport;
 use slicer_geometry::{
     CsgNode, GeometryError, TriangleMesh, MAX_IMPORT_FILE_BYTES, MAX_IMPORT_TRIANGLES,
 };
@@ -33,6 +34,7 @@ pub(super) struct ResolvedImports {
     /// Open edges whose T-junctions were joined, over every mesh read: what
     /// the reply says was repaired.
     pub t_junction_edges: usize,
+    pub repair: RepairReport,
 }
 
 impl ResolvedImports {
@@ -70,6 +72,7 @@ pub(super) fn resolve(
     let mut contents = BTreeMap::new();
     let mut triangles = 0;
     let mut t_junction_edges = 0;
+    let mut repair = RepairReport::default();
     for reference in tree.imports() {
         let refused = |why: String| RpcError::Project(format!("cannot import {reference}: {why}"));
         let read = match &reference {
@@ -93,6 +96,7 @@ pub(super) fn resolve(
             e => refused(e.to_string()),
         })?;
         t_junction_edges += solid.t_junction_edges();
+        repair.add(solid.repair());
         contents.insert(reference.to_string(), read.sha256);
         solids.insert(reference, solid);
     }
@@ -100,6 +104,7 @@ pub(super) fn resolve(
         solids,
         contents,
         t_junction_edges,
+        repair,
     })
 }
 

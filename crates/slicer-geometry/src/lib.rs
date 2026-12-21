@@ -15,6 +15,7 @@ pub mod open_mesh;
 pub mod outline;
 pub mod pattern;
 pub mod planar;
+pub mod repair;
 pub mod section;
 pub mod serial;
 pub mod shared_edge;
