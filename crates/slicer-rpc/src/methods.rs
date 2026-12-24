@@ -183,6 +183,7 @@ pub fn capabilities() -> Vec<String> {
         "serial_marking_v1".to_string(),
         "serial_marking_short_v1".to_string(),
         "serial_marking_column_v1".to_string(),
+        "serial_marking_curved_v1".to_string(),
         "machine.passport".to_string(),
         "mesh.measure".to_string(),
         "gcode.annotate_layers".to_string(),

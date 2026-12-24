@@ -3,7 +3,7 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use slicer_geometry::{
-    serial::{engrave, support_blocker_facets, SerialLayout, SerialMark, FONT},
+    serial::{engrave_with_options, SerialLayout, SerialMark, SerialSurface, FONT},
     TriangleMesh,
 };
 
@@ -14,6 +14,8 @@ use crate::error::RpcError;
 struct Params {
     source_path: String,
     marking: SerialMark,
+    #[serde(default)]
+    allow_curved: bool,
 }
 
 pub fn handle(params: Value) -> Result<Value, RpcError> {
@@ -29,8 +31,27 @@ pub fn handle(params: Value) -> Result<Value, RpcError> {
         .map_err(|e| RpcError::Project(format!("Cannot read source mesh: {e}")))?;
     let mesh =
         TriangleMesh::from_stl_bytes(&source).map_err(|e| RpcError::Project(e.to_string()))?;
-    let output = engrave(&mesh, &p.marking).map_err(RpcError::Project)?;
-    let hash = hex::encode(Sha256::digest(&output));
+    let output =
+        engrave_with_options(&mesh, &p.marking, p.allow_curved).map_err(RpcError::Project)?;
+    let (path, hash) = cache(&output.stl)?;
+    let mut recess = Vec::new();
+    let mut start = 0;
+    for run in output.recess.chunk_by(|a, b| a == b) {
+        if run[0] {
+            recess.push([start, run.len()]);
+        }
+        start += run.len();
+    }
+    Ok(
+        json!({"mesh_path": path, "marked_mesh_sha256": hash, "font": FONT,
+            "source_sha256": hex::encode(Sha256::digest(&source)),
+            "surface":output.surface, "recess":recess,
+            "width_mm": p.marking.width_mm(), "height_mm": p.marking.total_height_mm()}),
+    )
+}
+
+fn cache(output: &[u8]) -> Result<(std::path::PathBuf, String), RpcError> {
+    let hash = hex::encode(Sha256::digest(output));
     let root = slicer_state::object_cache_dir().map_err(|e| RpcError::Internal(e.to_string()))?;
     std::fs::create_dir_all(&root).map_err(|e| RpcError::Internal(e.to_string()))?;
     let path = root.join(format!("serial-{hash}.stl"));
@@ -41,23 +62,15 @@ pub fn handle(params: Value) -> Result<Value, RpcError> {
         if cached != output {
             return Err(RpcError::Internal("Serial mesh cache is corrupt".into()));
         }
-        return Ok(
-            json!({"mesh_path": path, "marked_mesh_sha256": hash, "font": FONT,
-            "source_sha256": hex::encode(Sha256::digest(&source)),
-            "width_mm": p.marking.width_mm(), "height_mm": p.marking.total_height_mm()}),
-        );
+        return Ok((path, hash));
     }
     let temporary = root.join(format!("serial-{}.tmp", ulid::Ulid::new()));
-    std::fs::write(&temporary, &output).map_err(|e| RpcError::Internal(e.to_string()))?;
+    std::fs::write(&temporary, output).map_err(|e| RpcError::Internal(e.to_string()))?;
     if let Err(error) = std::fs::rename(&temporary, &path) {
         let _ = std::fs::remove_file(&temporary);
         return Err(RpcError::Internal(error.to_string()));
     }
-    Ok(
-        json!({"mesh_path": path, "marked_mesh_sha256": hash, "font": FONT,
-              "source_sha256": hex::encode(Sha256::digest(&source)),
-              "width_mm": p.marking.width_mm(), "height_mm": p.marking.total_height_mm()}),
-    )
+    Ok((path, hash))
 }
 
 pub const TEMPLATE_KEY: &str = "serial_marking";
@@ -66,6 +79,8 @@ pub const TEMPLATE_KEY: &str = "serial_marking";
 #[serde(deny_unknown_fields)]
 pub struct Template {
     pub part_id: String,
+    #[serde(default, skip_serializing_if = "SerialSurface::is_flat")]
+    pub surface: SerialSurface,
     #[serde(default, skip_serializing_if = "SerialLayout::is_row")]
     pub layout: SerialLayout,
     pub mesh_sha256: String,
@@ -81,6 +96,7 @@ impl Template {
         SerialMark {
             serial,
             layout: self.layout,
+            surface: self.surface,
             origin: self.origin,
             normal: self.normal,
             tangent: self.tangent,
@@ -234,23 +250,25 @@ pub fn personalize(
         let path = mesh_paths
             .get(&id)
             .ok_or_else(|| RpcError::Project("Missing source mesh".into()))?;
-        let (_, hash) = load(path)?;
+        let (mesh, hash) = load(path)?;
         if hash != t.mesh_sha256 {
             return Err(RpcError::Project(
                 "Model changed; select the serial placement again".into(),
             ));
         }
         let mark = t.mark(serial.clone());
-        let output = handle(json!({"source_path":path,"marking":mark}))?;
-        obj.source_path = output["mesh_path"].as_str().unwrap().to_string();
+        let output = engrave_with_options(&mesh, &mark, false).map_err(RpcError::Project)?;
+        let (path, hash) = cache(&output.stl)?;
+        obj.source_path = path.to_string_lossy().into_owned();
         obj.step_part_index = None;
-        let (marked_mesh, _) = load(&obj.source_path)?;
-        obj.support_facets_rle = Some(serial_support_mask(&marked_mesh, &mark));
-        manifest.push(
-            json!({"object_id":id,"serial":serial,"origin":t.origin,"normal":t.normal,
+        obj.support_facets_rle = Some(serial_support_mask(&output.recess));
+        let mut entry = json!({"object_id":id,"serial":serial,"origin":t.origin,"normal":t.normal,
             "tangent":t.tangent,"height_mm":t.height_mm,"depth_mm":t.depth_mm,"font":FONT,"layout":t.layout,
-            "marked_mesh_sha256":output["marked_mesh_sha256"]}),
-        );
+            "marked_mesh_sha256":hash});
+        if !output.surface.is_flat() {
+            entry["surface"] = json!(output.surface);
+        }
+        manifest.push(entry);
     }
     Ok((snap, Some(req.run_id), manifest))
 }
@@ -258,9 +276,8 @@ pub fn personalize(
 /// Encode the existing support-paint protocol (value + little-endian u32 run).
 /// This mask belongs solely to the personalized snapshot, never the source
 /// project: its facet indices are valid only for this particular serial STL.
-fn serial_support_mask(mesh: &TriangleMesh, mark: &SerialMark) -> String {
+fn serial_support_mask(facets: &[bool]) -> String {
     use base64::Engine as _;
-    let facets = support_blocker_facets(mesh, mark);
     let mut encoded = Vec::new();
     let mut start = 0;
     while start < facets.len() {
@@ -305,6 +322,7 @@ mod tests {
         let choices = slicer_geometry::serial::candidates(&mesh, 3.5, 0.4, 1., layout).unwrap();
         let c = &choices[0];
         let t = Template {
+            surface: SerialSurface::Flat,
             layout,
             part_id: "01234567-0123-4123-8123-0123456789ab".into(),
             mesh_sha256: hash.clone(),
@@ -394,5 +412,166 @@ mod tests {
         scaled.transform[0] = 0.5;
         assert!(eligible(&scaled).is_err());
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[tokio::test]
+    async fn serial_surface_fallback_cache_save_and_support_runs() {
+        use base64::Engine as _;
+        use slicer_geometry::CsgNode;
+        for curved in [false, true] {
+            let dir = tempfile::tempdir().unwrap();
+            let path = dir.path().join("model.stl");
+            let shape = if curved {
+                CsgNode::Sphere {
+                    diameter: 60.,
+                    segments: 48,
+                }
+            } else {
+                CsgNode::Box {
+                    size: [40., 40., 10.],
+                }
+            };
+            let built = slicer_geometry::build_stl(&shape).unwrap();
+            std::fs::write(&path, &built.stl).unwrap();
+            let hash = hex::encode(Sha256::digest(&built.stl));
+            let state = slicer_state::StateLayer::new();
+            let id = ObjectId("part".into());
+            state.apply(ProjectEvent::ObjectAdded {
+                object_id: id.clone(),
+                name: "Part".into(),
+                source_path: path.to_string_lossy().into_owned(),
+                triangle_count: built.triangle_count as u64,
+                bounds: Bounds {
+                    min: built.bounds_min,
+                    max: built.bounds_max,
+                },
+                source_hash: hash.clone(),
+                step_part: None,
+                split_part: None,
+                transform: None,
+            });
+            let dispatcher = crate::Dispatcher::new(state.clone());
+            let old = dispatcher
+                .handle("object.serial_candidates", json!({"object_id":id}))
+                .await
+                .unwrap();
+            let choices = old["candidates"].as_array().unwrap();
+            assert_eq!(choices.is_empty(), curved);
+            assert!(choices.iter().all(|c| c["surface"] == "flat"));
+            if curved {
+                let found = dispatcher
+                    .handle(
+                        "object.serial_candidates",
+                        json!({"object_id":id,"allow_curved":true}),
+                    )
+                    .await
+                    .unwrap();
+                assert_eq!(found["candidates"][0]["surface"], "curved");
+            }
+            let mut t = Template {
+                part_id: "01234567-0123-4123-8123-0123456789ab".into(),
+                surface: SerialSurface::Flat,
+                layout: SerialLayout::Row,
+                mesh_sha256: hash,
+                origin: if curved {
+                    [0., 0., 30.]
+                } else {
+                    [20., 20., 10.]
+                },
+                normal: [0., 0., 1.],
+                tangent: [1., 0., 0.],
+                height_mm: 3.5,
+                depth_mm: 0.4,
+                min_wall_mm: 1.,
+            };
+            let serial = "A7C42F";
+            let mut params = json!({"source_path":path,"marking":t.mark(serial.into())});
+            assert!(params["marking"].get("surface").is_none());
+            assert!(json!(t).get("surface").is_none());
+            let strict = handle(params.clone());
+            assert_eq!(strict.is_err(), curved);
+            params["allow_curved"] = true.into();
+            let answer = dispatcher
+                .handle("geometry.engrave_serial", params.clone())
+                .await
+                .unwrap();
+            assert_eq!(handle(params).unwrap(), answer);
+            assert_eq!(answer["surface"], if curved { "curved" } else { "flat" });
+            assert_eq!(answer.as_object().unwrap().len(), 8);
+            if curved {
+                assert!(dispatcher
+                    .handle(
+                        "object.set_serial_marking",
+                        json!({"object_id":id,"template":t})
+                    )
+                    .await
+                    .is_err());
+                t.surface = SerialSurface::Curved;
+                assert_eq!(
+                    handle(json!({"source_path":path, "marking":t.mark(serial.into())})).unwrap(),
+                    answer
+                );
+            } else {
+                assert_eq!(strict.unwrap(), answer);
+            }
+            let saved = dispatcher
+                .handle(
+                    "object.set_serial_marking",
+                    json!({"object_id":id,"template":t}),
+                )
+                .await
+                .unwrap();
+            assert_eq!(saved["template"], json!(t));
+            let project = dir.path().join("saved.3mf");
+            slicer_state::persist::save(&project, &state.snapshot()).unwrap();
+            let loaded = slicer_state::persist::load(&project).unwrap();
+            assert_eq!(
+                template(&loaded.objects[&id]).unwrap().unwrap().surface,
+                t.surface
+            );
+            let request = SerialSlice {
+                run_id: t.part_id,
+                serials: [("part".into(), serial.into())].into(),
+            };
+            let (snapshot, _, manifest) = personalize(
+                loaded,
+                Some(request),
+                [("part".into(), path.to_string_lossy().into_owned())].into(),
+            )
+            .unwrap();
+            assert_eq!(
+                manifest[0].get("surface").and_then(Value::as_str),
+                curved.then_some("curved")
+            );
+            assert_eq!(
+                manifest[0]["marked_mesh_sha256"],
+                answer["marked_mesh_sha256"]
+            );
+            let obj = &snapshot.objects[&id];
+            let encoded = base64::engine::general_purpose::STANDARD
+                .decode(obj.support_facets_rle.as_ref().unwrap())
+                .unwrap();
+            let runs = answer["recess"].as_array().unwrap();
+            assert!(!runs.is_empty());
+            let mut mask = vec![0; load(&obj.source_path).unwrap().0.triangles.len()];
+            for run in runs {
+                let start = run[0].as_u64().unwrap() as usize;
+                let count = run[1].as_u64().unwrap() as usize;
+                assert!(count > 0);
+                mask[start..start + count].fill(2);
+            }
+            let (chunks, trailing) = encoded.as_chunks::<5>();
+            assert!(trailing.is_empty());
+            let painted: Vec<_> = chunks
+                .iter()
+                .flat_map(|chunk| {
+                    std::iter::repeat_n(
+                        chunk[0],
+                        u32::from_le_bytes(chunk[1..].try_into().unwrap()) as usize,
+                    )
+                })
+                .collect();
+            assert_eq!(painted, mask);
+        }
     }
 }

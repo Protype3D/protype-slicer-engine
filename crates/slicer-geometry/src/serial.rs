@@ -9,6 +9,21 @@ use serde::{Deserialize, Serialize};
 
 use crate::mesh::TriangleMesh;
 
+mod curved;
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SerialSurface {
+    #[default]
+    Flat,
+    Curved,
+}
+impl SerialSurface {
+    pub fn is_flat(&self) -> bool {
+        *self == Self::Flat
+    }
+}
+
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SerialLayout {
@@ -26,6 +41,8 @@ impl SerialLayout {
 #[serde(deny_unknown_fields)]
 pub struct SerialMark {
     pub serial: String,
+    #[serde(default, skip_serializing_if = "SerialSurface::is_flat")]
+    pub surface: SerialSurface,
     #[serde(default, skip_serializing_if = "SerialLayout::is_row")]
     pub layout: SerialLayout,
     pub origin: [f64; 3],
@@ -181,42 +198,46 @@ impl SerialMark {
                         .translate(Vec3::new(left + x, top - y - height, -self.depth_mm)),
                 );
             };
-            let rows = glyph(c);
-            for (row, bits) in rows.into_iter().enumerate() {
-                // Full cells share faces; an inset here leaves unprintable
-                // partitions across every vertical stroke.
-                let mut col = 0;
-                while col < 5 {
-                    if bits & (1 << (4 - col)) == 0 {
-                        col += 1;
-                        continue;
-                    }
-                    let start = col;
-                    while col < 5 && bits & (1 << (4 - col)) != 0 {
-                        col += 1;
-                    }
-                    rectangle(start as f64, row as f64, (col - start) as f64, 1.0);
-                }
-            }
-            for row in 0..6 {
-                for col in 0..4 {
-                    let upper = (rows[row] >> (3 - col)) & 3;
-                    let lower = (rows[row + 1] >> (3 - col)) & 3;
-                    if matches!((upper, lower), (2, 1) | (1, 2)) {
-                        // Connect diagonal-only pixels with a full-cell square
-                        // centered on their shared corner. The diagonal neck
-                        // is pixel/sqrt(2), never a non-manifold corner touch.
-                        // This stays inside the original 5×7 glyph footprint.
-                        rectangle(col as f64 + 0.5, row as f64 + 0.5, 1.0, 1.0);
-                    }
-                }
-            }
+            raster(c, &mut rectangle);
         }
         // Union exact integer/half-integer XY coordinates before scaling:
         // independently scaled cubes can leave numerical gaps at shared faces.
         Manifold::batch_boolean(&blocks, OpType::Add)
             .scale(Vec3::new(pixel, pixel, 1.0))
             .transform(&self.frame())
+    }
+}
+
+fn raster(c: u8, mut rectangle: impl FnMut(f64, f64, f64, f64)) {
+    let rows = glyph(c);
+    for (row, bits) in rows.into_iter().enumerate() {
+        // Full cells share faces; an inset here leaves unprintable
+        // partitions across every vertical stroke.
+        let mut col = 0;
+        while col < 5 {
+            if bits & (1 << (4 - col)) == 0 {
+                col += 1;
+                continue;
+            }
+            let start = col;
+            while col < 5 && bits & (1 << (4 - col)) != 0 {
+                col += 1;
+            }
+            rectangle(start as f64, row as f64, (col - start) as f64, 1.0);
+        }
+    }
+    for row in 0..6 {
+        for col in 0..4 {
+            let upper = (rows[row] >> (3 - col)) & 3;
+            let lower = (rows[row + 1] >> (3 - col)) & 3;
+            if matches!((upper, lower), (2, 1) | (1, 2)) {
+                // Connect diagonal-only pixels with a full-cell square
+                // centered on their shared corner. The diagonal neck
+                // is pixel/sqrt(2), never a non-manifold corner touch.
+                // This stays inside the original 5×7 glyph footprint.
+                rectangle(col as f64 + 0.5, row as f64 + 0.5, 1.0, 1.0);
+            }
+        }
     }
 }
 
@@ -263,7 +284,9 @@ fn solid(mesh: &TriangleMesh) -> Result<Manifold, String> {
     Ok(result)
 }
 
-fn check_placement(source: &Manifold, mark: &SerialMark) -> Result<(), String> {
+struct PlacementError(&'static str);
+
+fn check_placement(source: &Manifold, mark: &SerialMark) -> Result<(), PlacementError> {
     let depth = mark.depth_mm + mark.min_wall_mm;
     let inside = mark.footprint(-depth, depth);
     let expected = mark.width_mm() * mark.total_height_mm() * depth;
@@ -271,19 +294,22 @@ fn check_placement(source: &Manifold, mark: &SerialMark) -> Result<(), String> {
     if occupied.status() != Error::NoError
         || (occupied.volume() - expected).abs() > expected * 0.001
     {
-        return Err(
-            "The full label does not fit on a flat surface with enough remaining wall".into(),
-        );
+        return Err(PlacementError(
+            "The full label does not fit on a flat surface with enough remaining wall",
+        ));
     }
     let outside = source.intersection(&mark.footprint(0.005, 0.05));
     if outside.status() != Error::NoError || outside.volume().abs() > expected * 0.00001 {
-        return Err("The label must lie on the outside surface, facing outwards".into());
+        return Err(PlacementError(
+            "The label must lie on the outside surface, facing outwards",
+        ));
     }
     Ok(())
 }
 
 #[derive(Debug, Serialize)]
 pub struct PlacementCandidate {
+    pub surface: SerialSurface,
     pub id: String,
     pub origin: [f64; 3],
     pub normal: [f64; 3],
@@ -302,7 +328,19 @@ pub fn candidates(
     min_wall_mm: f64,
     layout: SerialLayout,
 ) -> Result<Vec<PlacementCandidate>, String> {
+    candidates_with_options(mesh, height_mm, depth_mm, min_wall_mm, layout, false)
+}
+
+pub fn candidates_with_options(
+    mesh: &TriangleMesh,
+    height_mm: f64,
+    depth_mm: f64,
+    min_wall_mm: f64,
+    layout: SerialLayout,
+    allow_curved: bool,
+) -> Result<Vec<PlacementCandidate>, String> {
     let mut mark = SerialMark {
+        surface: SerialSurface::Flat,
         serial: "000000".into(),
         layout,
         origin: [0.; 3],
@@ -387,6 +425,7 @@ pub fn candidates(
                     continue;
                 }
                 result.push(PlacementCandidate {
+                    surface: SerialSurface::Flat,
                     id: format!("face-{}", result.len() + 1),
                     origin: mark.origin,
                     normal,
@@ -401,6 +440,9 @@ pub fn candidates(
                 return Ok(result);
             }
         }
+    }
+    if allow_curved {
+        curved::append_candidates(mesh, &source, mark, &mut result);
     }
     Ok(result)
 }
@@ -439,15 +481,47 @@ pub fn support_blocker_facets(mesh: &TriangleMesh, mark: &SerialMark) -> Vec<boo
 }
 
 pub fn engrave(mesh: &TriangleMesh, mark: &SerialMark) -> Result<Vec<u8>, String> {
+    Ok(engrave_with_options(mesh, mark, false)?.stl)
+}
+
+#[derive(Debug)]
+pub struct Engraving {
+    pub stl: Vec<u8>,
+    pub surface: SerialSurface,
+    /// One flag per triangle in the written STL, in file order.
+    pub recess: Vec<bool>,
+}
+
+pub fn engrave_with_options(
+    mesh: &TriangleMesh,
+    mark: &SerialMark,
+    allow_curved: bool,
+) -> Result<Engraving, String> {
     mark.validate()?;
     let source = solid(mesh)?;
-    check_placement(&source, mark)?;
-    let result = source.difference(&mark.cutter());
+    if mark.surface.is_flat() {
+        match check_placement(&source, mark) {
+            Ok(()) => return finish(&source, &mark.cutter(), mark, None),
+            Err(PlacementError(message)) if !allow_curved => return Err(message.into()),
+            Err(PlacementError(_)) => {}
+        }
+    }
+    curved::engrave(mesh, &source, mark)
+}
+
+fn finish(
+    source: &Manifold,
+    cutter: &Manifold,
+    mark: &SerialMark,
+    letters: Option<&[curved::Letter]>,
+) -> Result<Engraving, String> {
+    let result = source.difference(cutter);
     if result.status() != Error::NoError || result.is_empty() || result.volume() >= source.volume()
     {
         return Err("Engraving failed to remove material".into());
     }
-    let bytes = crate::stl::to_binary_stl(&result);
+    let output = result.get_mesh_gl64(-1);
+    let bytes = crate::stl::mesh_to_binary_stl(&output);
     let check = TriangleMesh::from_stl_bytes(&bytes).map_err(|e| e.to_string())?;
     // Judged by the weld the input passed: exact coordinates of the written
     // file. The 0.1 µm weld of `measure` folds a sculpture's own sub-micron
@@ -463,7 +537,18 @@ pub fn engrave(mesh: &TriangleMesh, mark: &SerialMark) -> Result<Vec<u8>, String
             "Engraving produced an unclosed mesh: {unpaired} unpaired edges"
         ));
     }
-    Ok(bytes)
+    let (surface, recess) = match letters {
+        None => (SerialSurface::Flat, support_blocker_facets(&check, mark)),
+        Some(letters) => (
+            SerialSurface::Curved,
+            curved::mask(&output, cutter.original_id(), &check, letters, mark),
+        ),
+    };
+    Ok(Engraving {
+        stl: bytes,
+        surface,
+        recess,
+    })
 }
 
 #[cfg(test)]
@@ -585,6 +670,7 @@ mod tests {
     #[test]
     fn support_mask_excludes_surface_and_neighbouring_geometry() {
         let mark = SerialMark {
+            surface: SerialSurface::Flat,
             layout: SerialLayout::Row,
             serial: "A7C42F".into(),
             origin: [20., 4., 30.],
@@ -614,6 +700,7 @@ mod tests {
     fn support_mask_tracks_real_engraved_stl_for_rotated_marks() {
         for tangent in [[1., 0., 0.], [0., 1., 0.]] {
             let mark = SerialMark {
+                surface: SerialSurface::Flat,
                 layout: SerialLayout::Row,
                 serial: "A7C42F".into(),
                 origin: [0., 0., 2.5],
@@ -651,6 +738,7 @@ mod tests {
     }
     fn mark() -> SerialMark {
         SerialMark {
+            surface: SerialSurface::Flat,
             layout: SerialLayout::Row,
             serial: "A7C42F".into(),
             origin: [0.0, 0.0, 2.5],

@@ -2292,6 +2292,8 @@ impl Dispatcher {
                     min_wall_mm: Option<f64>,
                     #[serde(default)]
                     layout: slicer_geometry::serial::SerialLayout,
+                    #[serde(default)]
+                    allow_curved: bool,
                 }
                 let p: Params =
                     serde_json::from_value(params).map_err(|e| RpcError::Project(e.to_string()))?;
@@ -2321,12 +2323,13 @@ impl Dispatcher {
                 if method == "object.serial_candidates" {
                     return tokio::task::spawn_blocking(move || {
                         let (mesh, hash) = crate::serial::load(&path)?;
-                        let candidates = slicer_geometry::serial::candidates(
+                        let candidates = slicer_geometry::serial::candidates_with_options(
                             &mesh,
                             p.height_mm.unwrap_or(3.5),
                             p.depth_mm.unwrap_or(0.4),
                             p.min_wall_mm.unwrap_or(1.0),
                             p.layout,
+                            p.allow_curved,
                         )
                         .map_err(RpcError::Project)?;
                         Ok(json!({"candidates":candidates,"mesh_path":path,"mesh_sha256":hash}))

@@ -68,6 +68,7 @@ pub const OVERRIDABLE_KEYS: &[&str] = &[
     // resolve to the same libslic3r `wall_loops` config option in the bridge.
     "wall_loops",
     "perimeter_count",
+    "bridge_anchor_walls",
     "infill_density",
     "infill_pattern",
     "support_enabled",
@@ -173,6 +174,7 @@ pub fn object_override_constraint(key: &str) -> Option<SettingConstraint> {
         "fuzzy_skin_persistence" => Some(number(0.01, 1., "")),
         // Canonical name of the schema's `perimeter_count`.
         "wall_loops" => Some(SettingConstraint::Int { min: 1, max: 12 }),
+        "bridge_anchor_walls" => Some(SettingConstraint::Int { min: 0, max: 18 }),
         "support_interface_spacing" => Some(SettingConstraint::Number {
             min: 0.0,
             max: 10.0,

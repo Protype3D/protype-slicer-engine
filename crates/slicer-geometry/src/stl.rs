@@ -10,7 +10,10 @@ use manifold_rust::manifold::Manifold;
 /// the kernel, so the file is self-consistent even where manifold merged
 /// coplanar faces.
 pub fn to_binary_stl(solid: &Manifold) -> Vec<u8> {
-    let mesh = solid.get_mesh_gl64(-1);
+    mesh_to_binary_stl(&solid.get_mesh_gl64(-1))
+}
+
+pub(crate) fn mesh_to_binary_stl(mesh: &manifold_rust::types::MeshGL64) -> Vec<u8> {
     let stride = mesh.num_prop as usize;
     let tri_count = mesh.tri_verts.len() / 3;
 

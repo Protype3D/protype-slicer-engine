@@ -153,6 +153,9 @@ capabilities = [
     "project.assistant_get",
     "project.new",
     "serial_marking_column_v1",
+    # Гравировка и персонализация нарезки уже в демоне. Перенос в воркер
+    # предусмотрен на этапе 4 спеки тонкого демона.
+    "serial_marking_curved_v1",
     "serial_marking_short_v1",
     "serial_marking_v1",
     "slice.calibration_test",
