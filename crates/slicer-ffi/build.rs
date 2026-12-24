@@ -480,6 +480,9 @@ fn link_unix(deps_prefix: &std::path::Path, slicer_build: &std::path::Path) {
         slicer_build.join("deps_src/mcut"),
         slicer_build.join("lib"),
         deps_prefix.join("lib"),
+        // GNUInstallDirs sends the deps' archives to lib64 on openSUSE and
+        // Fedora; on macOS and Debian the directory simply does not exist.
+        deps_prefix.join("lib64"),
     ] {
         println!("cargo:rustc-link-search=native={}", dir.display());
     }
@@ -527,6 +530,21 @@ fn link_unix(deps_prefix: &std::path::Path, slicer_build: &std::path::Path) {
     // OpenCASCADE static archives — STEP/IGES/STL importers reference these.
     for tk in OCCT_TK_LIBS {
         println!("cargo:rustc-link-lib=static={tk}");
+    }
+    // The target's system, not the one the script runs on: `cfg!` here would
+    // answer for the build machine.
+    if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("linux") {
+        // MD5 for libslic3r comes from the OpenSSL of the deps prefix (the
+        // system has only the shared one, of whatever version the distro is
+        // on). Fontconfig is how OpenCASCADE's font manager finds fonts on
+        // Linux; it is a system library on every desktop.
+        println!("cargo:rustc-link-lib=static=crypto");
+        println!("cargo:rustc-link-lib=fontconfig");
+        // The deps prefix builds libpng with the `prusaslicer_` symbol prefix
+        // (PNGReadWrite.cpp calls it by those names), so the system libpng
+        // cannot stand in for it. Ahead of `z` in the list below: a linker
+        // that reads an archive once must meet libpng before the zlib it calls.
+        println!("cargo:rustc-link-lib=static=png16");
     }
     // Boost link list mirrors OrcaSlicer's find_package(Boost COMPONENTS ...).
     // boost_system and boost_regex are header-only in Boost 1.84.
